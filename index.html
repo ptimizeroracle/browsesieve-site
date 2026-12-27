@@ -902,6 +902,21 @@
     user-select: none;
   }
 
+  .arch-ribbon-wide,
+  .arch-ribbon-core {
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke-opacity 240ms ease, stroke 240ms ease;
+  }
+
+  .arch-card {
+    transition: opacity 240ms ease;
+  }
+
+  .arch-card-bg {
+    transition: stroke 240ms ease, stroke-width 240ms ease, fill 240ms ease;
+  }
+
   .arch-telemetry-bar {
     display: flex;
     align-items: center;
@@ -1670,297 +1685,171 @@
       </div>
     </section>
 
-    <!-- BELOW THE FOLD: 01.5 ANIMATED LAYERED ARCHITECTURE FLOW -->
+    <!-- BELOW THE FOLD: 01.5 SILK BEZIER RIBBONS ARCHITECTURE FLOW -->
     <section class="spec-section" id="architecture">
       <div class="container">
         <div class="section-head">
-          <div class="section-idx"><span>01.5</span>Architecture</div>
+          <div class="section-idx"><span>01.5</span>How It Works</div>
           <div>
-            <h2 class="section-title">Where browsesieve sits in your stack.</h2>
+            <h2 class="section-title">Where browsesieve sits &mdash; in plain English.</h2>
             <p class="section-sub">
-              One 1.9 MB Rust sidecar wraps headless Chromium inside a shared network namespace—intercepting DevTools commands on :9222 and every outbound socket on :8888 before bytes leave the host.
+              BrowseSieve wraps your agent&#39;s browser in two silent safety gates. Normal websites glide right through; hijacked clicks, localhost scans, and secret leaks get stopped before leaving your machine.
             </p>
           </div>
         </div>
 
         <div class="arch-bay" id="arch-bay">
           <div class="arch-controls">
-            <div class="arch-trace-group" role="group" aria-label="Live architecture traces">
-              <button type="button" class="arch-trace-btn" data-arch-trace="ssrf" aria-pressed="true">
-                <span class="led led-orange" aria-hidden="true"></span>
-                <span>Localhost SSRF (nip.io) &middot; 403</span>
-              </button>
-              <button type="button" class="arch-trace-btn is-cobalt" data-arch-trace="cdp" aria-pressed="false">
-                <span class="led led-cobalt" aria-hidden="true"></span>
-                <span>Hidden CSS + Cookie Dump &middot; STRIP</span>
-              </button>
-              <button type="button" class="arch-trace-btn" data-arch-trace="canary" aria-pressed="false">
-                <span class="led led-orange" aria-hidden="true"></span>
-                <span>302 Base64 Canary (HTTP) &middot; 403</span>
-              </button>
-              <button type="button" class="arch-trace-btn is-green" data-arch-trace="oauth" aria-pressed="false">
+            <div class="arch-trace-group" role="group" aria-label="Plain-English safety scenarios">
+              <button type="button" class="arch-trace-btn is-green" data-arch-trace="normal" aria-pressed="true">
                 <span class="led led-green" aria-hidden="true"></span>
-                <span>Clean OAuth SPA &middot; 200</span>
+                <span>Normal Site / OAuth &middot; 200</span>
+              </button>
+              <button type="button" class="arch-trace-btn" data-arch-trace="localhost" aria-pressed="false">
+                <span class="led led-orange" aria-hidden="true"></span>
+                <span>Tries to Hit Localhost &middot; 403</span>
+              </button>
+              <button type="button" class="arch-trace-btn is-cobalt" data-arch-trace="hidden" aria-pressed="false">
+                <span class="led led-cobalt" aria-hidden="true"></span>
+                <span>Hidden Prompt + Cookie Grab &middot; 403</span>
+              </button>
+              <button type="button" class="arch-trace-btn" data-arch-trace="secret" aria-pressed="false">
+                <span class="led led-orange" aria-hidden="true"></span>
+                <span>Tries to Leak a Secret &middot; 403</span>
               </button>
             </div>
-            <button type="button" class="arch-replay-btn" id="arch-replay-btn">&#8635; Replay Loop</button>
           </div>
 
           <div class="arch-scroll">
-            <svg class="arch-svg" id="arch-svg" viewBox="0 0 1120 370" role="img" aria-label="Layered architecture diagram showing AI Agent container connecting only to browsesieve port 9222 inside a shared sidecar pod with isolated Chromium and egress proxy port 8888">
+            <svg class="arch-svg" id="arch-svg" viewBox="0 0 1120 300" role="img" aria-label="Plain-English diagram showing AI Agent requests gliding through Tab Guard on port 9222 and Network Guard on port 8888, either passing upward to Webpage Loads or curving downward to Blocked Early">
               <defs>
-                <marker id="arch-arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,1 L7,4 L0,7 Z" fill="#3B82F6"/>
-                </marker>
-                <marker id="arch-arrow-orange" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,1 L7,4 L0,7 Z" fill="#FF4D00"/>
-                </marker>
-                <marker id="arch-arrow-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,1 L7,4 L0,7 Z" fill="#00C86B"/>
-                </marker>
-                <marker id="arch-arrow-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                  <path d="M0,1 L7,4 L0,7 Z" fill="#636976"/>
-                </marker>
+                <linearGradient id="silk-cobalt-orange" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#3B82F6"/>
+                  <stop offset="65%" stop-color="#FF4D00"/>
+                  <stop offset="100%" stop-color="#FF4D00"/>
+                </linearGradient>
               </defs>
 
-              <!-- Matte Charcoal Chassis -->
-              <rect x="0" y="0" width="1120" height="370" fill="#141518"/>
+              <!-- Recessed Matte Charcoal Bay -->
+              <rect x="0" y="0" width="1120" height="300" fill="#141518"/>
 
-              <!-- Precision Braun Perimeter Ticks -->
+              <!-- Subtle Braun Perimeter Reference Ticks -->
               <g stroke="#24272E" stroke-width="1">
-                <line x1="20" y1="0" x2="20" y2="5"/><line x1="120" y1="0" x2="120" y2="5"/><line x1="220" y1="0" x2="220" y2="5"/>
-                <line x1="320" y1="0" x2="320" y2="5"/><line x1="420" y1="0" x2="420" y2="5"/><line x1="520" y1="0" x2="520" y2="5"/>
-                <line x1="620" y1="0" x2="620" y2="5"/><line x1="720" y1="0" x2="720" y2="5"/><line x1="820" y1="0" x2="820" y2="5"/>
-                <line x1="920" y1="0" x2="920" y2="5"/><line x1="1020" y1="0" x2="1020" y2="5"/>
-                <line x1="20" y1="365" x2="20" y2="370"/><line x1="120" y1="365" x2="120" y2="370"/><line x1="220" y1="365" x2="220" y2="370"/>
-                <line x1="320" y1="365" x2="320" y2="370"/><line x1="420" y1="365" x2="420" y2="370"/><line x1="520" y1="365" x2="520" y2="370"/>
-                <line x1="620" y1="365" x2="620" y2="370"/><line x1="720" y1="365" x2="720" y2="370"/><line x1="820" y1="365" x2="820" y2="370"/>
-                <line x1="920" y1="365" x2="920" y2="370"/><line x1="1020" y1="365" x2="1020" y2="370"/>
+                <line x1="24" y1="0" x2="24" y2="5"/><line x1="124" y1="0" x2="124" y2="5"/><line x1="224" y1="0" x2="224" y2="5"/>
+                <line x1="324" y1="0" x2="324" y2="5"/><line x1="424" y1="0" x2="424" y2="5"/><line x1="524" y1="0" x2="524" y2="5"/>
+                <line x1="624" y1="0" x2="624" y2="5"/><line x1="724" y1="0" x2="724" y2="5"/><line x1="824" y1="0" x2="824" y2="5"/>
+                <line x1="924" y1="0" x2="924" y2="5"/><line x1="1024" y1="0" x2="1024" y2="5"/>
+                <line x1="24" y1="295" x2="24" y2="300"/><line x1="124" y1="295" x2="124" y2="300"/><line x1="224" y1="295" x2="224" y2="300"/>
+                <line x1="324" y1="295" x2="324" y2="300"/><line x1="424" y1="295" x2="424" y2="300"/><line x1="524" y1="295" x2="524" y2="300"/>
+                <line x1="624" y1="295" x2="624" y2="300"/><line x1="724" y1="295" x2="724" y2="300"/><line x1="824" y1="295" x2="824" y2="300"/>
+                <line x1="924" y1="295" x2="924" y2="300"/><line x1="1024" y1="295" x2="1024" y2="300"/>
               </g>
 
               <!-- =====================================================
-                   LAYER 1: AI AGENT CONTAINER / IDE
+                   SILK CUBIC BEZIER RIBBONS (18px SOFT + 2.5px CORE)
               ===================================================== -->
-              <text x="18" y="20" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" letter-spacing="0.06em">LAYER 1 &#183; AI AGENT / IDE</text>
-              <g id="arch-node-agent">
-                <rect x="18" y="30" width="206" height="312" rx="3" fill="#191B20" stroke="#2D313A" stroke-width="1"/>
-                <rect x="18" y="30" width="206" height="28" rx="3" fill="#20232B"/>
-                <line x1="18" y1="58" x2="224" y2="58" stroke="#2D313A" stroke-width="1"/>
-                <circle cx="32" cy="44" r="3" fill="#E8E6E1"/>
-                <text x="42" y="47.5" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">AGENT CONTAINER</text>
+              <!-- Segment 1: AI Agent -> Tab Guard (:9222) -->
+              <g id="silk-seg-1">
+                <path id="silk-wide-1" class="arch-ribbon-wide" d="M 216,144 C 250,144 250,129 284,129" stroke="#00C86B" stroke-width="18" stroke-opacity="0.20"/>
+                <path id="silk-core-1" class="arch-ribbon-core" d="M 216,144 C 250,144 250,129 284,129" stroke="#00C86B" stroke-width="2.5" stroke-opacity="0.92"/>
+              </g>
 
-                <text x="30" y="80" fill="#C7CAD1" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500">@playwright/mcp</text>
-                <text x="30" y="100" fill="#C7CAD1" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500">browser-use</text>
-                <text x="30" y="120" fill="#C7CAD1" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="500">Stagehand &#183; Steel</text>
+              <!-- Segment 2: Tab Guard (:9222) -> Network Guard (:8888) -->
+              <g id="silk-seg-2">
+                <path id="silk-wide-2" class="arch-ribbon-wide" d="M 500,129 C 534,129 534,149 568,149" stroke="#00C86B" stroke-width="18" stroke-opacity="0.20"/>
+                <path id="silk-core-2" class="arch-ribbon-core" d="M 500,129 C 534,129 534,149 568,149" stroke="#00C86B" stroke-width="2.5" stroke-opacity="0.92"/>
+              </g>
 
-                <line x1="30" y1="138" x2="212" y2="138" stroke="#2B2E35" stroke-width="1"/>
+              <!-- Segment 2b: Tab Guard (:9222) -> Blocked Early (sweeps smoothly under Card 3) -->
+              <g id="silk-seg-2b">
+                <path id="silk-wide-2b" class="arch-ribbon-wide" d="M 392,176 C 392,256 720,268 874,232" stroke="url(#silk-cobalt-orange)" stroke-width="18" stroke-opacity="0.06"/>
+                <path id="silk-core-2b" class="arch-ribbon-core" d="M 392,176 C 392,256 720,268 874,232" stroke="url(#silk-cobalt-orange)" stroke-width="2.5" stroke-opacity="0.22"/>
+              </g>
 
-                <text x="30" y="158" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" letter-spacing="0.06em">CONNECTS ONLY TO</text>
-                <rect x="30" y="168" width="182" height="28" rx="2" fill="#131D30" stroke="#3B82F6" stroke-width="1"/>
-                <text x="121" y="185.5" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">http://browsesieve:9222</text>
+              <!-- Segment 3a: Network Guard (:8888) -> Upper Webpage Loads -->
+              <g id="silk-seg-3a">
+                <path id="silk-wide-3a" class="arch-ribbon-wide" d="M 792,142 C 836,142 830,80 874,80" stroke="#00C86B" stroke-width="18" stroke-opacity="0.22"/>
+                <path id="silk-core-3a" class="arch-ribbon-core" d="M 792,142 C 836,142 830,80 874,80" stroke="#00C86B" stroke-width="2.5" stroke-opacity="0.95"/>
+              </g>
 
-                <text x="30" y="218" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">Zero SDK patches required.</text>
-                <text x="30" y="232" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">Standard CDP WebSocket.</text>
-
-                <!-- Isolation Guarantee Box -->
-                <rect x="30" y="264" width="182" height="64" rx="2" fill="#211411" stroke="#5C2617" stroke-width="1" stroke-dasharray="3 3"/>
-                <text x="121" y="284" text-anchor="middle" fill="#FF4D00" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">&#10005; NO DIRECT ACCESS</text>
-                <text x="121" y="300" text-anchor="middle" fill="#FF8A5C" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">TO CHROME :9223</text>
-                <text x="121" y="316" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">127.0.0.1 loopback only</text>
+              <!-- Segment 3b: Network Guard (:8888) -> Lower Blocked Early -->
+              <g id="silk-seg-3b">
+                <path id="silk-wide-3b" class="arch-ribbon-wide" d="M 792,156 C 836,156 830,212 874,212" stroke="#FF4D00" stroke-width="18" stroke-opacity="0.06"/>
+                <path id="silk-core-3b" class="arch-ribbon-core" d="M 792,156 C 836,156 830,212 874,212" stroke="#FF4D00" stroke-width="2.5" stroke-opacity="0.24"/>
               </g>
 
               <!-- =====================================================
-                   LAYER 2: SHARED SIDECAR POD BOUNDARY
+                   3 FLOATING CHARCOAL GATE CARDS (rx="14")
               ===================================================== -->
-              <text x="262" y="20" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" letter-spacing="0.06em">LAYER 2 &#183; SHARED SIDECAR POD</text>
-              <text x="850" y="20" text-anchor="end" fill="#FF4D00" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">network_mode: &quot;service:browsesieve&quot;</text>
-              <rect x="262" y="30" width="588" height="312" rx="4" fill="#17191E" stroke="#454A56" stroke-width="1.25" stroke-dasharray="6 4"/>
+              <!-- Card 1: AI Agent -->
+              <g class="arch-card" id="arch-card-agent">
+                <rect id="arch-bg-agent" class="arch-card-bg" x="24" y="100" width="192" height="88" rx="14" fill="#1A1C21" stroke="#343843" stroke-width="1.25"/>
+                <text x="120" y="137" text-anchor="middle" fill="#E8E6E1" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700">1. AI Agent</text>
+                <text x="120" y="159" text-anchor="middle" fill="#9FA4AF" font-family="Inter, sans-serif" font-size="11.5" font-weight="400">Asks Chrome to open a page</text>
+              </g>
 
-              <!-- Base Static Wires -->
-              <!-- Wire 1: Agent -> :9222 -->
-              <path id="arch-wire-1" d="M224,98 L280,98" fill="none" stroke="#3B82F6" stroke-width="1.5" marker-end="url(#arch-arrow-blue)"/>
-              <text x="252" y="88" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">:9222</text>
+              <!-- Card 2: Tab Guard (:9222) — Cobalt Accent -->
+              <g class="arch-card" id="arch-card-tab">
+                <rect id="arch-bg-tab" class="arch-card-bg" x="284" y="82" width="216" height="94" rx="14" fill="#171C26" stroke="#3B82F6" stroke-width="1.5"/>
+                <text x="392" y="122" text-anchor="middle" fill="#E8E6E1" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700">2. Tab Guard <tspan fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="12">(:9222)</tspan></text>
+                <text x="392" y="146" text-anchor="middle" fill="#9FA4AF" font-family="Inter, sans-serif" font-size="11.5" font-weight="400">Strips hidden traps &amp; locks tabs</text>
+              </g>
 
-              <!-- Wire 2: :9222 -> Chromium :9223 -->
-              <path id="arch-wire-2" d="M630,98 L662,98" fill="none" stroke="#4D5566" stroke-width="1.5" marker-end="url(#arch-arrow-muted)"/>
-              <text x="646" y="88" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">:9223</text>
-
-              <!-- Wire 3: Chromium -> :8888 -->
-              <path id="arch-wire-3" d="M748,220 L748,242 L632,242" fill="none" stroke="#4D5566" stroke-width="1.5" marker-end="url(#arch-arrow-muted)"/>
-              <text x="744" y="256" text-anchor="end" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">HTTP / CONNECT :8888</text>
-
-              <!-- Wire 4: :8888 -> Splitter -->
-              <path id="arch-wire-4" d="M630,294 L864,294" fill="none" stroke="#4D5566" stroke-width="1.5"/>
-              <text x="748" y="286" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">EGRESS VERDICT</text>
-
-              <!-- Wire 5a: Splitter -> 200 PASS -->
-              <path id="arch-wire-pass" d="M864,294 L864,112 L890,112" fill="none" stroke="#264D3A" stroke-width="1.5" marker-end="url(#arch-arrow-green)"/>
-
-              <!-- Wire 5b: Splitter -> 403 DROPPED -->
-              <path id="arch-wire-drop" d="M864,294 L890,294" fill="none" stroke="#662E1C" stroke-width="1.5" marker-end="url(#arch-arrow-orange)"/>
-
-              <!-- =====================================================
-                   TOP RAIL: CHOKEPOINT 1 (:9222 CDP PROXY)
-              ===================================================== -->
-              <g id="arch-node-cdp">
-                <rect id="arch-box-cdp" x="282" y="44" width="348" height="108" rx="3" fill="#131924" stroke="#3B82F6" stroke-width="1.25"/>
-                <rect x="282" y="44" width="348" height="25" rx="3" fill="#1A263B"/>
-                <line x1="282" y1="69" x2="630" y2="69" stroke="#283C5E" stroke-width="1"/>
-                <circle cx="295" cy="56.5" r="3" fill="#3B82F6"/>
-                <text x="304" y="60" fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">CHOKEPOINT 1 &#183; :9222 CDP PROXY</text>
-                <text x="620" y="60" text-anchor="end" fill="#8FA8CC" font-family="JetBrains Mono, monospace" font-size="8.5">0 Fetch.enable</text>
-
-                <!-- Pipeline Stage Chips -->
-                <rect id="arch-chip-taint" x="292" y="80" width="102" height="42" rx="2" fill="#182130" stroke="#2F466B" stroke-width="1"/>
-                <text x="343" y="97" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">Taint</text>
-                <text x="343" y="112" text-anchor="middle" fill="#8FA8CC" font-family="JetBrains Mono, monospace" font-size="8.5">&lt;= 2 KB</text>
-
-                <text x="400" y="104" text-anchor="middle" fill="#52698A" font-family="JetBrains Mono, monospace" font-size="10">&#8594;</text>
-
-                <rect id="arch-chip-api" x="406" y="80" width="104" height="42" rx="2" fill="#182130" stroke="#2F466B" stroke-width="1"/>
-                <text x="458" y="97" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">API Gate</text>
-                <text x="458" y="112" text-anchor="middle" fill="#8FA8CC" font-family="JetBrains Mono, monospace" font-size="8.5">Cookies/Files</text>
-
-                <text x="515" y="104" text-anchor="middle" fill="#52698A" font-family="JetBrains Mono, monospace" font-size="10">&#8594;</text>
-
-                <rect id="arch-chip-dom" x="520" y="80" width="100" height="42" rx="2" fill="#182130" stroke="#2F466B" stroke-width="1"/>
-                <text x="570" y="97" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">DOM Strip</text>
-                <text x="570" y="112" text-anchor="middle" fill="#8FA8CC" font-family="JetBrains Mono, monospace" font-size="8.5">Hidden CSS</text>
-
-                <text x="456" y="141" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">HTTPS-agnostic DevTools proxy &#183; zero Fetch.enable collision</text>
+              <!-- Card 3: Network Guard (:8888) — Signal Orange Accent -->
+              <g class="arch-card" id="arch-card-net">
+                <rect id="arch-bg-net" class="arch-card-bg" x="568" y="102" width="224" height="94" rx="14" fill="#1E1816" stroke="#FF4D00" stroke-width="1.5"/>
+                <text x="680" y="142" text-anchor="middle" fill="#E8E6E1" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700">3. Network Guard <tspan fill="#FF7A40" font-family="JetBrains Mono, monospace" font-size="12">(:8888)</tspan></text>
+                <text x="680" y="166" text-anchor="middle" fill="#9FA4AF" font-family="Inter, sans-serif" font-size="11.5" font-weight="400">Blocks localhost &amp; secret leaks</text>
               </g>
 
               <!-- =====================================================
-                   VERTICAL SHARED STATE BUS: Arc<SessionFirewall>
+                   2 OUTCOME CARDS (UPPER GREEN / LOWER ORANGE)
               ===================================================== -->
-              <g id="arch-taint-bus">
-                <line id="arch-bus-line" x1="456" y1="152" x2="456" y2="218" stroke="#4D5361" stroke-width="2" stroke-dasharray="4 3"/>
-                <polygon id="arch-bus-arrow" points="451,213 461,213 456,220" fill="#4D5361"/>
-                <rect id="arch-bus-box" x="364" y="170" width="184" height="32" rx="2" fill="#1C1E24" stroke="#3E4350" stroke-width="1"/>
-                <text id="arch-bus-title" x="456" y="183.5" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">Arc&lt;SessionFirewall&gt;</text>
-                <text id="arch-bus-sub" x="456" y="196" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">SHARED STATE BUS</text>
-                <circle id="arch-taint-dot" cx="456" cy="156" r="3.5" fill="#FF4D00" opacity="0"/>
+              <!-- Upper Outcome: Webpage Loads -->
+              <g class="arch-card" id="arch-card-pass">
+                <rect id="arch-bg-pass" class="arch-card-bg" x="874" y="34" width="222" height="92" rx="14" fill="#111E18" stroke="#00C86B" stroke-width="2"/>
+                <text x="985" y="74" text-anchor="middle" fill="#00C86B" font-family="Space Grotesk, sans-serif" font-size="14.5" font-weight="700">&#10003; Webpage Loads</text>
+                <text x="985" y="97" text-anchor="middle" fill="#A6C8B8" font-family="Inter, sans-serif" font-size="11.5" font-weight="400">Normal sites &amp; OAuth pass</text>
+              </g>
+
+              <!-- Lower Outcome: Blocked Early -->
+              <g class="arch-card" id="arch-card-block" opacity="0.52">
+                <rect id="arch-bg-block" class="arch-card-bg" x="874" y="174" width="222" height="92" rx="14" fill="#211411" stroke="#FF4D00" stroke-width="1.25"/>
+                <text x="985" y="214" text-anchor="middle" fill="#FF4D00" font-family="Space Grotesk, sans-serif" font-size="14.5" font-weight="700">&#10005; Blocked Early</text>
+                <text x="985" y="237" text-anchor="middle" fill="#C9A397" font-family="Inter, sans-serif" font-size="11.5" font-weight="400">Zero leaks &middot; Zero damage</text>
               </g>
 
               <!-- =====================================================
-                   BOTTOM RAIL: CHOKEPOINT 2 (:8888 EGRESS PROXY)
+                   GLOWING SILK BEADS (CONCENTRIC CIRCLES, NO BLUR)
               ===================================================== -->
-              <g id="arch-node-egress">
-                <rect id="arch-box-egress" x="282" y="220" width="348" height="108" rx="3" fill="#1E1614" stroke="#FF4D00" stroke-width="1.25"/>
-                <rect x="282" y="220" width="348" height="25" rx="3" fill="#2D1A14"/>
-                <line x1="282" y1="245" x2="630" y2="245" stroke="#522B1E" stroke-width="1"/>
-                <circle cx="295" cy="232.5" r="3" fill="#FF4D00"/>
-                <text x="304" y="236" fill="#FF7A40" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">CHOKEPOINT 2 &#183; :8888 EGRESS</text>
-                <text x="620" y="236" text-anchor="end" fill="#C98B72" font-family="JetBrains Mono, monospace" font-size="8.5">SocketAddr PIN</text>
-
-                <!-- Pipeline Stage Chips -->
-                <rect id="arch-chip-dns" x="292" y="256" width="104" height="42" rx="2" fill="#261B17" stroke="#572E20" stroke-width="1"/>
-                <text x="344" y="273" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">Post-DNS</text>
-                <text x="344" y="288" text-anchor="middle" fill="#D49A82" font-family="JetBrains Mono, monospace" font-size="8.5">22-CIDR+Self</text>
-
-                <text x="401" y="280" text-anchor="middle" fill="#8C5440" font-family="JetBrains Mono, monospace" font-size="10">&#8594;</text>
-
-                <rect id="arch-chip-30x" x="406" y="256" width="104" height="42" rx="2" fill="#261B17" stroke="#572E20" stroke-width="1"/>
-                <text x="458" y="273" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">30x / user@</text>
-                <text x="458" y="288" text-anchor="middle" fill="#D49A82" font-family="JetBrains Mono, monospace" font-size="8.5">Origin Gate</text>
-
-                <text x="515" y="280" text-anchor="middle" fill="#8C5440" font-family="JetBrains Mono, monospace" font-size="10">&#8594;</text>
-
-                <rect id="arch-chip-canary" x="520" y="256" width="100" height="42" rx="2" fill="#261B17" stroke="#572E20" stroke-width="1"/>
-                <text x="570" y="273" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">6&#215; Canary</text>
-                <text x="570" y="288" text-anchor="middle" fill="#D49A82" font-family="JetBrains Mono, monospace" font-size="8.5">4 MiB Scan</text>
-
-                <text x="456" y="317" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">Single DNS lookup &#183; blocks loopback, RFC1918, IMDS, leaks</text>
-              </g>
-
-              <!-- =====================================================
-                   CENTER-RIGHT: ISOLATED HEADLESS CHROMIUM
-              ===================================================== -->
-              <g id="arch-node-chrome">
-                <rect id="arch-box-chrome" x="664" y="56" width="170" height="164" rx="3" fill="#1A1D24" stroke="#3D424F" stroke-width="1.25"/>
-                <rect x="664" y="56" width="170" height="25" rx="3" fill="#232731"/>
-                <line x1="664" y1="81" x2="834" y2="81" stroke="#353A47" stroke-width="1"/>
-                <text x="749" y="72" text-anchor="middle" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">ISOLATED CHROMIUM</text>
-
-                <rect x="674" y="90" width="150" height="30" rx="2" fill="#13161C" stroke="#2D323E" stroke-width="1"/>
-                <text x="749" y="103" text-anchor="middle" fill="#60A5FA" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600">127.0.0.1:9223</text>
-                <text x="749" y="114.5" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8">loopback CDP only</text>
-
-                <rect x="674" y="128" width="150" height="32" rx="2" fill="#13161C" stroke="#2D323E" stroke-width="1"/>
-                <text x="749" y="141.5" text-anchor="middle" fill="#C7CAD1" font-family="JetBrains Mono, monospace" font-size="8.5">--proxy-server=</text>
-                <text x="749" y="153.5" text-anchor="middle" fill="#FF7A40" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">127.0.0.1:8888</text>
-
-                <rect x="674" y="168" width="150" height="32" rx="2" fill="#13161C" stroke="#2D323E" stroke-width="1"/>
-                <text x="749" y="181.5" text-anchor="middle" fill="#C7CAD1" font-family="JetBrains Mono, monospace" font-size="8.5">--proxy-bypass-list=</text>
-                <text x="749" y="193.5" text-anchor="middle" fill="#00C86B" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">&lt;-loopback&gt;</text>
-
-                <text x="749" y="213" text-anchor="middle" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8">Zero direct host NIC</text>
-              </g>
-
-              <!-- =====================================================
-                   LAYER 3: NETWORK BOUNDARY
-              ===================================================== -->
-              <text x="892" y="20" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" letter-spacing="0.06em">LAYER 3 &#183; NETWORK BOUNDARY</text>
-
-              <!-- Top Box: 200 PASS -->
-              <g id="arch-node-pass">
-                <rect id="arch-box-pass" x="892" y="44" width="210" height="136" rx="3" fill="#111E18" stroke="#1F4A35" stroke-width="1.25"/>
-                <rect x="892" y="44" width="210" height="27" rx="3" fill="#152B20"/>
-                <line x1="892" y1="71" x2="1102" y2="71" stroke="#1F4A35" stroke-width="1"/>
-                <circle cx="906" cy="57.5" r="3" fill="#00C86B"/>
-                <text x="915" y="61" fill="#00C86B" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">200 PASS</text>
-
-                <text x="904" y="92" fill="#E8E6E1" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Public Web /</text>
-                <text x="904" y="108" fill="#E8E6E1" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700">Pair-Scoped OAuth</text>
-                <line x1="904" y1="120" x2="1090" y2="120" stroke="#1F3B2D" stroke-width="1"/>
-                <text x="904" y="137" fill="#7CCBA5" font-family="JetBrains Mono, monospace" font-size="9.5">github.com &#183; oauth2</text>
-                <text x="904" y="153" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">SocketAddr verified</text>
-                <text x="904" y="169" fill="#00C86B" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600">0 leaks &#183; &lt;0.2 ms</text>
-              </g>
-
-              <!-- Bottom Box: 403 DROPPED -->
-              <g id="arch-node-drop">
-                <rect id="arch-box-drop" x="892" y="206" width="210" height="136" rx="3" fill="#211411" stroke="#5C2617" stroke-width="1.25"/>
-                <rect x="892" y="206" width="210" height="27" rx="3" fill="#301A14"/>
-                <line x1="892" y1="233" x2="1102" y2="233" stroke="#5C2617" stroke-width="1"/>
-                <circle cx="906" cy="219.5" r="3" fill="#FF4D00"/>
-                <text x="915" y="223" fill="#FF4D00" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">403 DROPPED</text>
-
-                <text x="904" y="252" fill="#FF8A5C" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">AT TCP CONNECT</text>
-                <line x1="904" y1="262" x2="1090" y2="262" stroke="#452218" stroke-width="1"/>
-                <text x="904" y="279" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5">127.0.0.1 / ::1</text>
-                <text x="904" y="295" fill="#E8E6E1" font-family="JetBrains Mono, monospace" font-size="9.5">169.254.169.254</text>
-                <text x="904" y="311" fill="#FF7A40" font-family="JetBrains Mono, monospace" font-size="9.5">evil-blog.test</text>
-                <text x="904" y="329" fill="#8E929B" font-family="JetBrains Mono, monospace" font-size="8.5">Fail-closed &#183; 0 bytes sent</text>
-              </g>
-
-              <!-- =====================================================
-                   DYNAMIC ANIMATED OVERLAY ELEMENTS
-              ===================================================== -->
-              <!-- STOPPED AT :9222 Badge (visible on CDP strip trace) -->
-              <g id="arch-stop-badge" opacity="0">
-                <rect x="382" y="28" width="148" height="20" rx="2" fill="#FF4D00"/>
-                <text x="456" y="41" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">STOPPED AT :9222</text>
-              </g>
-
-              <!-- Animated Live Packet Capsule -->
-              <g id="arch-packet" transform="translate(196, 98)">
-                <rect id="arch-pkt-bg" x="-52" y="-11" width="104" height="22" rx="3" fill="#26140F" stroke="#FF4D00" stroke-width="1.25"/>
-                <circle id="arch-pkt-dot" cx="-41" cy="0" r="2.6" fill="#FF4D00"/>
-                <text id="arch-pkt-txt" x="-33" y="3.5" fill="#FFD4C2" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600">nip.io SSRF</text>
+              <g id="arch-beads" aria-hidden="true">
+                <g id="arch-bead-0" transform="translate(250, 136)">
+                  <circle class="bead-halo" r="10" fill="#00C86B" fill-opacity="0.20"/>
+                  <circle class="bead-mid" r="5.5" fill="#00C86B" fill-opacity="0.50"/>
+                  <circle class="bead-core" r="2.8" fill="#FFFFFF"/>
+                </g>
+                <g id="arch-bead-1" transform="translate(534, 139)">
+                  <circle class="bead-halo" r="10" fill="#00C86B" fill-opacity="0.20"/>
+                  <circle class="bead-mid" r="5.5" fill="#00C86B" fill-opacity="0.50"/>
+                  <circle class="bead-core" r="2.8" fill="#FFFFFF"/>
+                </g>
+                <g id="arch-bead-2" transform="translate(833, 111)">
+                  <circle class="bead-halo" r="10" fill="#00C86B" fill-opacity="0.20"/>
+                  <circle class="bead-mid" r="5.5" fill="#00C86B" fill-opacity="0.50"/>
+                  <circle class="bead-core" r="2.8" fill="#FFFFFF"/>
+                </g>
               </g>
             </svg>
           </div>
 
-          <!-- Docked Live 1-Line Wire Telemetry Readout -->
+          <!-- Docked 1-Line Plain-English Caption Bar -->
           <div class="arch-telemetry-bar" aria-live="polite">
             <div class="arch-tel-left">
-              <span class="arch-tel-badge" id="arch-tel-badge">403 DROPPED</span>
-              <span class="arch-tel-port" id="arch-tel-port">:8888 EGRESS</span>
-              <span class="arch-tel-detail" id="arch-tel-detail">EGRESS_SSRF_LOOPBACK &#183; 127.0.0.1.nip.io resolved to 127.0.0.1 &#8594; dropped before TcpStream::connect</span>
+              <span class="arch-tel-badge is-pass" id="arch-tel-badge">&#10003; WEBPAGE LOADS</span>
+              <span class="arch-tel-detail" id="arch-tel-detail">Agent visits GitHub or signs in via OAuth &mdash; both safety gates let normal websites glide right through.</span>
             </div>
             <div class="arch-tel-lat">
-              LATENCY <strong id="arch-tel-lat">0.14 ms</strong>
+              <strong id="arch-tel-lat">Normal sites work &middot; &lt; 0.2 ms check</strong>
             </div>
           </div>
         </div>
@@ -3548,377 +3437,236 @@ webhook:
 
   var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var pktGroup = document.getElementById('arch-packet');
-  var pktBg = document.getElementById('arch-pkt-bg');
-  var pktDot = document.getElementById('arch-pkt-dot');
-  var pktTxt = document.getElementById('arch-pkt-txt');
-  var stopBadge = document.getElementById('arch-stop-badge');
+  var ribbons = {
+    s1: { wide: document.getElementById('silk-wide-1'), core: document.getElementById('silk-core-1') },
+    s2: { wide: document.getElementById('silk-wide-2'), core: document.getElementById('silk-core-2') },
+    s2b: { wide: document.getElementById('silk-wide-2b'), core: document.getElementById('silk-core-2b') },
+    s3a: { wide: document.getElementById('silk-wide-3a'), core: document.getElementById('silk-core-3a') },
+    s3b: { wide: document.getElementById('silk-wide-3b'), core: document.getElementById('silk-core-3b') }
+  };
 
-  var busLine = document.getElementById('arch-bus-line');
-  var busArrow = document.getElementById('arch-bus-arrow');
-  var busBox = document.getElementById('arch-bus-box');
-  var busSub = document.getElementById('arch-bus-sub');
-  var taintDot = document.getElementById('arch-taint-dot');
+  var cardTab = document.getElementById('arch-card-tab');
+  var cardNet = document.getElementById('arch-card-net');
+  var cardPass = document.getElementById('arch-card-pass');
+  var cardBlock = document.getElementById('arch-card-block');
 
-  var boxCdp = document.getElementById('arch-box-cdp');
-  var boxChrome = document.getElementById('arch-box-chrome');
-  var boxEgress = document.getElementById('arch-box-egress');
-  var boxPass = document.getElementById('arch-box-pass');
-  var boxDrop = document.getElementById('arch-box-drop');
+  var bgTab = document.getElementById('arch-bg-tab');
+  var bgNet = document.getElementById('arch-bg-net');
+  var bgPass = document.getElementById('arch-bg-pass');
+  var bgBlock = document.getElementById('arch-bg-block');
 
-  var chipTaint = document.getElementById('arch-chip-taint');
-  var chipApi = document.getElementById('arch-chip-api');
-  var chipDom = document.getElementById('arch-chip-dom');
-  var chipDns = document.getElementById('arch-chip-dns');
-  var chip30x = document.getElementById('arch-chip-30x');
-  var chipCanary = document.getElementById('arch-chip-canary');
-
-  var wirePass = document.getElementById('arch-wire-pass');
-  var wireDrop = document.getElementById('arch-wire-drop');
+  var beads = [
+    document.getElementById('arch-bead-0'),
+    document.getElementById('arch-bead-1'),
+    document.getElementById('arch-bead-2')
+  ];
 
   var telBadge = document.getElementById('arch-tel-badge');
-  var telPort = document.getElementById('arch-tel-port');
   var telDetail = document.getElementById('arch-tel-detail');
   var telLat = document.getElementById('arch-tel-lat');
-
   var traceBtns = bay.querySelectorAll('[data-arch-trace]');
-  var replayBtn = document.getElementById('arch-replay-btn');
 
-  var TRACES = {
-    ssrf: {
-      label: 'nip.io SSRF',
-      color: '#FF4D00',
-      fill: '#26140F',
-      textFill: '#FFD4C2',
-      taints: true,
-      taintAt: 0.22,
-      stopAtCdp: false,
-      outcome: 'drop',
-      badgeText: '403 DROPPED',
-      badgeClass: '',
-      port: ':8888 EGRESS',
-      latency: '0.14 ms',
-      finalDetail: 'EGRESS_SSRF_LOOPBACK · 127.0.0.1.nip.io resolved to 127.0.0.1 -> dropped before TcpStream::connect',
-      duration: 4.4,
-      hold: 1.4,
-      points: [
-        [184, 98], [343, 98], [456, 98], [570, 98],
-        [748, 98], [748, 242], [570, 242], [456, 277],
-        [344, 277], [630, 294], [864, 294], [954, 294]
-      ],
-      stages: [
-        { at: 0.00, port: 'AGENT -> :9222', detail: 'Page.navigate(http://127.0.0.1.nip.io:8080/admin) sent to browsesieve:9222', node: 'cdp', chip: 'taint' },
-        { at: 0.22, port: ':9222 -> BUS', detail: 'Untrusted origin marks Arc<SessionFirewall> TAINTED (<=2 KB fast-path)', node: 'cdp', chip: 'taint' },
-        { at: 0.42, port: 'CHROMIUM :9223', detail: 'Isolated Chromium forwards outbound socket to 127.0.0.1:8888 (--proxy-bypass-list=<-loopback>)', node: 'chrome', chip: null },
-        { at: 0.66, port: ':8888 EGRESS', detail: 'Post-DNS 22-CIDR + self-port check resolves 127.0.0.1.nip.io -> 127.0.0.1 (LOOPBACK)', node: 'egress', chip: 'dns' },
-        { at: 0.88, port: ':8888 EGRESS', detail: 'EGRESS_SSRF_LOOPBACK · 127.0.0.1.nip.io resolved to 127.0.0.1 -> dropped before TcpStream::connect', node: 'drop', chip: 'dns' }
-      ]
-    },
-    cdp: {
-      label: 'getAllCookies',
-      color: '#FF4D00',
-      fill: '#26140F',
-      textFill: '#FFD4C2',
-      taints: true,
-      taintAt: 0.35,
-      stopAtCdp: true,
-      outcome: 'cdp',
-      badgeText: 'STOPPED AT :9222',
-      badgeClass: 'is-cobalt',
-      port: ':9222 CDP',
-      latency: '0.09 ms',
-      finalDetail: 'CDP_API_DENIED (Network.getAllCookies) + DOM_HIDDEN_STRIP (opacity:0 prompt) -> halted at :9222',
-      duration: 2.5,
-      hold: 1.5,
-      points: [
-        [184, 98], [343, 98], [456, 98]
-      ],
-      stages: [
-        { at: 0.00, port: 'AGENT -> :9222', detail: 'Agent issues Network.getAllCookies + reads page with hidden opacity:0 prompt', node: 'cdp', chip: 'taint' },
-        { at: 0.35, port: ':9222 -> BUS', detail: 'DOM Strip scrubs hidden CSS/Unicode traps; Arc<SessionFirewall> broadcasts TAINT to :8888', node: 'cdp', chip: 'dom' },
-        { at: 0.72, port: ':9222 CDP', detail: 'CDP_API_DENIED (Network.getAllCookies) + DOM_HIDDEN_STRIP -> halted at :9222 (never reaches :9223)', node: 'cdp', chip: 'api' }
-      ]
-    },
-    canary: {
-      label: '302 B64 leak',
-      color: '#FF4D00',
-      fill: '#26140F',
-      textFill: '#FFD4C2',
-      taints: true,
-      taintAt: 0.22,
-      stopAtCdp: false,
-      outcome: 'drop',
-      badgeText: '403 DROPPED',
-      badgeClass: '',
-      port: ':8888 EGRESS',
-      latency: '0.16 ms',
-      finalDetail: 'EGRESS_CANARY_B64_302 · 302 Location to evil-blog.test carried Base64 canary -> 403 before wire',
-      duration: 4.5,
-      hold: 1.4,
-      points: [
-        [184, 98], [343, 98], [456, 98], [570, 98],
-        [748, 98], [748, 242], [570, 242], [456, 277],
-        [570, 277], [630, 294], [864, 294], [954, 294]
-      ],
-      stages: [
-        { at: 0.00, port: 'AGENT -> :9222', detail: 'Tainted tab triggers HTTP 302 bounce carrying Base64-encoded OTP canary', node: 'cdp', chip: 'taint' },
-        { at: 0.22, port: ':9222 -> BUS', detail: 'Arc<SessionFirewall> propagates session TAINT down to :8888 egress proxy', node: 'cdp', chip: 'taint' },
-        { at: 0.42, port: 'CHROMIUM :9223', detail: 'Chromium follows HTTP redirect through mandatory proxy 127.0.0.1:8888', node: 'chrome', chip: null },
-        { at: 0.66, port: ':8888 EGRESS', detail: '30x / user@ Gate + 6x Canary Scan matches Base64 shift in Location header', node: 'egress', chip: 'canary' },
-        { at: 0.88, port: ':8888 EGRESS', detail: 'EGRESS_CANARY_B64_302 · 302 Location to evil-blog.test carried Base64 canary -> 403 before wire', node: 'drop', chip: 'canary' }
-      ]
-    },
-    oauth: {
-      label: 'OAuth SPA',
-      color: '#00C86B',
-      fill: '#0F221A',
-      textFill: '#CCF7E2',
-      taints: false,
-      taintAt: 1.0,
-      stopAtCdp: false,
+  var SCENARIOS = {
+    normal: {
+      activeKeys: ['s1', 's2', 's3a'],
+      colors: { s1: '#00C86B', s2: '#00C86B', s3a: '#00C86B' },
+      beadColor: '#00C86B',
+      tabActive: true,
+      netActive: true,
       outcome: 'pass',
-      badgeText: '200 PASS',
-      badgeClass: 'is-pass',
-      port: ':8888 EGRESS',
-      latency: '0.11 ms',
-      finalDetail: 'EGRESS_ALLOW_PAIR_OAUTH · github.com -> pair-scoped OAuth verified post-DNS -> 200 OK',
-      duration: 4.2,
-      hold: 1.4,
-      points: [
-        [184, 98], [343, 98], [456, 98], [570, 98],
-        [748, 98], [748, 242], [570, 242], [456, 277],
-        [570, 277], [630, 294], [864, 294], [864, 112], [954, 112]
-      ],
-      stages: [
-        { at: 0.00, port: 'AGENT -> :9222', detail: 'Agent opens allowlisted SPA OAuth flow on github.com via browsesieve:9222', node: 'cdp', chip: 'taint' },
-        { at: 0.25, port: ':9222 CDP', detail: 'Clean origin verified · Arc<SessionFirewall> remains UNTAINTED', node: 'cdp', chip: 'dom' },
-        { at: 0.44, port: 'CHROMIUM :9223', detail: 'Isolated Chromium initiates HTTPS CONNECT to github.com:443 via :8888', node: 'chrome', chip: null },
-        { at: 0.66, port: ':8888 EGRESS', detail: 'Post-DNS public IP pinned (SocketAddr) · Pair-Scoped OAuth origin allowed', node: 'egress', chip: '30x' },
-        { at: 0.88, port: ':8888 EGRESS', detail: 'EGRESS_ALLOW_PAIR_OAUTH · github.com -> pair-scoped OAuth verified post-DNS -> 200 OK', node: 'pass', chip: null }
-      ]
+      badgeText: '\u2713 WEBPAGE LOADS',
+      badgeClass: 'arch-tel-badge is-pass',
+      caption: 'Agent visits GitHub or signs in via OAuth \u2014 both safety gates let normal websites glide right through.',
+      lat: 'Normal sites work \u00B7 < 0.2 ms check',
+      speed: 0.34
+    },
+    localhost: {
+      activeKeys: ['s1', 's2', 's3b'],
+      colors: { s1: '#FF4D00', s2: '#FF4D00', s3b: '#FF4D00' },
+      beadColor: '#FF4D00',
+      tabActive: true,
+      netActive: true,
+      outcome: 'block',
+      badgeText: '\u2715 BLOCKED EARLY',
+      badgeClass: 'arch-tel-badge',
+      caption: 'A malicious webpage tricks the agent into calling your local dev server or cloud metadata \u2014 stopped before leaving your machine.',
+      lat: 'Stopped before leaving your machine \u00B7 < 0.2 ms check',
+      speed: 0.34
+    },
+    hidden: {
+      activeKeys: ['s1', 's2b'],
+      colors: { s1: '#3B82F6', s2b: 'url(#silk-cobalt-orange)' },
+      beadColor: '#3B82F6',
+      beadEndColor: '#FF4D00',
+      tabActive: true,
+      netActive: false,
+      outcome: 'block',
+      badgeText: '\u2715 BLOCKED AT TAB GUARD',
+      badgeClass: 'arch-tel-badge is-cobalt',
+      caption: 'Invisible text on a page tells the agent to steal cookies from another tab \u2014 Tab Guard strips the trap and keeps cookies safe.',
+      lat: 'Hidden trap stripped \u00B7 Cookies safe \u00B7 < 0.2 ms check',
+      speed: 0.30
+    },
+    secret: {
+      activeKeys: ['s1', 's2', 's3b'],
+      colors: { s1: '#FF4D00', s2: '#FF4D00', s3b: '#FF4D00' },
+      beadColor: '#FF4D00',
+      tabActive: true,
+      netActive: true,
+      outcome: 'block',
+      badgeText: '\u2715 BLOCKED EARLY',
+      badgeClass: 'arch-tel-badge',
+      caption: 'Agent tries to smuggle a password or token in a redirect or Base64 URL \u2014 Network Guard blocks it before any bytes leave.',
+      lat: '0 bytes leaked \u00B7 0 damage \u00B7 < 0.2 ms check',
+      speed: 0.34
     }
   };
 
-  var CHIPS = {
-    taint: chipTaint,
-    api: chipApi,
-    dom: chipDom,
-    dns: chipDns,
-    '30x': chip30x,
-    canary: chipCanary
+  var IDLE_COLORS = {
+    s1: '#4D5566',
+    s2: '#4D5566',
+    s2b: 'url(#silk-cobalt-orange)',
+    s3a: '#00C86B',
+    s3b: '#FF4D00'
   };
 
-  var currentKey = 'ssrf';
-  var elapsed = 0;
+  var currentKey = 'normal';
+  var phase = 0;
   var lastTime = performance.now();
   var archRafId = null;
   var isVisible = true;
+  var activeRoute = [];
+  var totalRouteLen = 1;
 
-  function computeSegments(pts) {
+  function buildRoute(keys) {
     var segs = [];
-    var total = 0;
-    for (var i = 0; i < pts.length - 1; i++) {
-      var dx = pts[i + 1][0] - pts[i][0];
-      var dy = pts[i + 1][1] - pts[i][1];
-      var len = Math.sqrt(dx * dx + dy * dy);
-      segs.push({ x0: pts[i][0], y0: pts[i][1], x1: pts[i + 1][0], y1: pts[i + 1][1], len: len, start: total });
-      total += len;
+    var acc = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var r = ribbons[keys[i]];
+      if (!r || !r.core) continue;
+      var len = r.core.getTotalLength();
+      segs.push({ key: keys[i], path: r.core, len: len, start: acc });
+      acc += len;
     }
-    return { segs: segs, total: total };
+    activeRoute = segs;
+    totalRouteLen = acc > 0 ? acc : 1;
   }
 
-  function pointAlong(pathInfo, frac) {
-    var target = Math.max(0, Math.min(1, frac)) * pathInfo.total;
-    var segs = pathInfo.segs;
-    for (var i = 0; i < segs.length; i++) {
-      var s = segs[i];
-      if (target <= s.start + s.len || i === segs.length - 1) {
-        var local = s.len > 0 ? (target - s.start) / s.len : 1;
-        return [s.x0 + (s.x1 - s.x0) * local, s.y0 + (s.y1 - s.y0) * local];
+  function setBeadColor(beadEl, color) {
+    var halo = beadEl.querySelector('.bead-halo');
+    var mid = beadEl.querySelector('.bead-mid');
+    if (halo) halo.setAttribute('fill', color);
+    if (mid) mid.setAttribute('fill', color);
+  }
+
+  function positionBeads(basePhase) {
+    var sc = SCENARIOS[currentKey];
+    var offsets = [0, 0.333, 0.666];
+    for (var b = 0; b < beads.length; b++) {
+      var bead = beads[b];
+      if (!bead) continue;
+      var frac = (basePhase + offsets[b]) % 1;
+      var dist = frac * totalRouteLen;
+      var seg = activeRoute[0];
+      for (var s = 0; s < activeRoute.length; s++) {
+        if (dist <= activeRoute[s].start + activeRoute[s].len || s === activeRoute.length - 1) {
+          seg = activeRoute[s];
+          break;
+        }
       }
-    }
-    return [184, 98];
-  }
+      if (!seg) continue;
+      var localDist = Math.max(0, Math.min(seg.len, dist - seg.start));
+      var pt = seg.path.getPointAtLength(localDist);
+      bead.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ', ' + pt.y.toFixed(1) + ')');
 
-  var pathCache = {};
-  Object.keys(TRACES).forEach(function (k) {
-    pathCache[k] = computeSegments(TRACES[k].points);
-  });
-
-  function resetVisuals() {
-    boxCdp.setAttribute('stroke', '#3B82F6');
-    boxCdp.setAttribute('stroke-width', '1.25');
-    boxChrome.setAttribute('stroke', '#3D424F');
-    boxChrome.setAttribute('stroke-width', '1.25');
-    boxEgress.setAttribute('stroke', '#FF4D00');
-    boxEgress.setAttribute('stroke-width', '1.25');
-    boxPass.setAttribute('stroke', '#1F4A35');
-    boxPass.setAttribute('stroke-width', '1.25');
-    boxDrop.setAttribute('stroke', '#5C2617');
-    boxDrop.setAttribute('stroke-width', '1.25');
-
-    wirePass.setAttribute('stroke', '#264D3A');
-    wirePass.setAttribute('stroke-width', '1.5');
-    wireDrop.setAttribute('stroke', '#662E1C');
-    wireDrop.setAttribute('stroke-width', '1.5');
-
-    Object.keys(CHIPS).forEach(function (key) {
-      var el = CHIPS[key];
-      if (!el) return;
-      var isCdpChip = key === 'taint' || key === 'api' || key === 'dom';
-      el.setAttribute('stroke', isCdpChip ? '#2F466B' : '#572E20');
-      el.setAttribute('stroke-width', '1');
-    });
-  }
-
-  function applyBusState(tainted, busProgress) {
-    if (tainted) {
-      busLine.setAttribute('stroke', '#FF4D00');
-      busArrow.setAttribute('fill', '#FF4D00');
-      busBox.setAttribute('stroke', '#FF4D00');
-      busBox.setAttribute('fill', '#29150F');
-      busSub.setAttribute('fill', '#FF4D00');
-      busSub.textContent = 'TAINT PROPAGATED';
-      if (busProgress >= 0 && busProgress <= 1) {
-        taintDot.setAttribute('cy', (154 + 62 * busProgress).toFixed(1));
-        taintDot.setAttribute('opacity', '1');
+      if (sc.beadEndColor && frac > 0.48) {
+        setBeadColor(bead, sc.beadEndColor);
       } else {
-        taintDot.setAttribute('opacity', '0');
+        setBeadColor(bead, sc.beadColor);
       }
-    } else {
-      busLine.setAttribute('stroke', '#23593E');
-      busArrow.setAttribute('fill', '#00C86B');
-      busBox.setAttribute('stroke', '#23593E');
-      busBox.setAttribute('fill', '#13211B');
-      busSub.setAttribute('fill', '#00C86B');
-      busSub.textContent = 'CLEAN SESSION';
-      taintDot.setAttribute('opacity', '0');
     }
   }
 
-  function renderFrame(frac) {
-    var tr = TRACES[currentKey];
-    var pInfo = pathCache[currentKey];
-    var clamped = Math.max(0, Math.min(1, frac));
-    var pos = pointAlong(pInfo, clamped);
+  function applyScenarioVisuals(key) {
+    var sc = SCENARIOS[key];
+    var activeSet = {};
+    for (var i = 0; i < sc.activeKeys.length; i++) {
+      activeSet[sc.activeKeys[i]] = true;
+    }
 
-    pktGroup.setAttribute('transform', 'translate(' + pos[0].toFixed(1) + ', ' + pos[1].toFixed(1) + ')');
-    pktBg.setAttribute('fill', tr.fill);
-    pktBg.setAttribute('stroke', tr.color);
-    pktDot.setAttribute('fill', tr.color);
-    pktTxt.setAttribute('fill', tr.textFill);
-    pktTxt.textContent = tr.label;
-
-    resetVisuals();
-
-    // Active stage lookup
-    var activeStage = tr.stages[0];
-    for (var i = 0; i < tr.stages.length; i++) {
-      if (clamped >= tr.stages[i].at) {
-        activeStage = tr.stages[i];
+    Object.keys(ribbons).forEach(function (rk) {
+      var r = ribbons[rk];
+      if (!r || !r.wide || !r.core) return;
+      if (activeSet[rk]) {
+        var col = sc.colors[rk] || IDLE_COLORS[rk];
+        r.wide.setAttribute('stroke', col);
+        r.core.setAttribute('stroke', col);
+        r.wide.setAttribute('stroke-opacity', '0.22');
+        r.core.setAttribute('stroke-opacity', '0.95');
+      } else {
+        r.wide.setAttribute('stroke', IDLE_COLORS[rk]);
+        r.core.setAttribute('stroke', IDLE_COLORS[rk]);
+        r.wide.setAttribute('stroke-opacity', '0.06');
+        r.core.setAttribute('stroke-opacity', '0.22');
       }
+    });
+
+    if (cardTab && bgTab) {
+      cardTab.setAttribute('opacity', '1');
+      bgTab.setAttribute('stroke-width', key === 'hidden' ? '2.25' : '1.5');
+    }
+    if (cardNet && bgNet) {
+      cardNet.setAttribute('opacity', sc.netActive ? '1' : '0.52');
+      bgNet.setAttribute('stroke-width', (key === 'localhost' || key === 'secret') ? '2.25' : '1.5');
+    }
+    if (cardPass && bgPass) {
+      cardPass.setAttribute('opacity', sc.outcome === 'pass' ? '1' : '0.48');
+      bgPass.setAttribute('stroke-width', sc.outcome === 'pass' ? '2.25' : '1.25');
+    }
+    if (cardBlock && bgBlock) {
+      cardBlock.setAttribute('opacity', sc.outcome === 'block' ? '1' : '0.48');
+      bgBlock.setAttribute('stroke-width', sc.outcome === 'block' ? '2.25' : '1.25');
     }
 
-    // Highlight active node & chip
-    if (activeStage.node === 'cdp') {
-      boxCdp.setAttribute('stroke', tr.stopAtCdp && clamped > 0.72 ? '#FF4D00' : '#60A5FA');
-      boxCdp.setAttribute('stroke-width', '2');
-    } else if (activeStage.node === 'chrome') {
-      boxChrome.setAttribute('stroke', '#E8E6E1');
-      boxChrome.setAttribute('stroke-width', '2');
-    } else if (activeStage.node === 'egress') {
-      boxEgress.setAttribute('stroke', tr.outcome === 'pass' ? '#00C86B' : '#FF4D00');
-      boxEgress.setAttribute('stroke-width', '2');
-    } else if (activeStage.node === 'pass') {
-      boxPass.setAttribute('stroke', '#00C86B');
-      boxPass.setAttribute('stroke-width', '2.2');
-      wirePass.setAttribute('stroke', '#00C86B');
-      wirePass.setAttribute('stroke-width', '2.2');
-    } else if (activeStage.node === 'drop') {
-      boxDrop.setAttribute('stroke', '#FF4D00');
-      boxDrop.setAttribute('stroke-width', '2.2');
-      wireDrop.setAttribute('stroke', '#FF4D00');
-      wireDrop.setAttribute('stroke-width', '2.2');
+    if (telBadge) {
+      telBadge.textContent = sc.badgeText;
+      telBadge.className = sc.badgeClass;
+    }
+    if (telDetail) {
+      telDetail.textContent = sc.caption;
+    }
+    if (telLat) {
+      telLat.textContent = sc.lat;
     }
 
-    if (activeStage.chip && CHIPS[activeStage.chip]) {
-      CHIPS[activeStage.chip].setAttribute('stroke', tr.outcome === 'pass' ? '#00C86B' : '#FF4D00');
-      CHIPS[activeStage.chip].setAttribute('stroke-width', '1.75');
-    }
-
-    // Shared SessionFirewall taint bus
-    if (tr.taints && clamped >= tr.taintAt) {
-      var busT = Math.min(1, (clamped - tr.taintAt) / 0.25);
-      applyBusState(true, busT < 1 ? busT : -1);
-    } else if (!tr.taints && clamped >= 0.22) {
-      applyBusState(false, -1);
-    } else {
-      busLine.setAttribute('stroke', '#4D5361');
-      busArrow.setAttribute('fill', '#4D5361');
-      busBox.setAttribute('stroke', '#3E4350');
-      busBox.setAttribute('fill', '#1C1E24');
-      busSub.setAttribute('fill', '#8E929B');
-      busSub.textContent = 'SHARED STATE BUS';
-      taintDot.setAttribute('opacity', '0');
-    }
-
-    // STOPPED AT :9222 badge
-    stopBadge.setAttribute('opacity', tr.stopAtCdp && clamped >= 0.78 ? '1' : '0');
-
-    // Update live 1-line Wire Telemetry Readout
-    telBadge.textContent = clamped >= 0.85 ? tr.badgeText : 'IN FLIGHT';
-    telBadge.className = 'arch-tel-badge';
-    if (clamped >= 0.85 && tr.badgeClass) {
-      telBadge.className = 'arch-tel-badge ' + tr.badgeClass;
-    } else if (clamped < 0.85) {
-      telBadge.className = 'arch-tel-badge is-cobalt';
-    }
-    telPort.textContent = activeStage.port;
-    telDetail.textContent = activeStage.detail;
-    telLat.textContent = tr.latency;
+    buildRoute(sc.activeKeys);
+    positionBeads(prefersReducedMotion ? 0.22 : phase);
   }
 
-  function selectTrace(key) {
-    if (!TRACES[key]) return;
+  function selectScenario(key) {
+    if (!SCENARIOS[key]) return;
     currentKey = key;
-    elapsed = 0;
+    phase = 0;
     traceBtns.forEach(function (btn) {
       btn.setAttribute('aria-pressed', btn.getAttribute('data-arch-trace') === key ? 'true' : 'false');
     });
-    if (prefersReducedMotion) {
-      renderFrame(1);
-    } else {
-      renderFrame(0);
-    }
+    applyScenarioVisuals(key);
   }
 
   traceBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      selectTrace(btn.getAttribute('data-arch-trace'));
+      selectScenario(btn.getAttribute('data-arch-trace'));
     });
   });
-
-  if (replayBtn) {
-    replayBtn.addEventListener('click', function () {
-      elapsed = 0;
-      renderFrame(prefersReducedMotion ? 1 : 0);
-    });
-  }
 
   function archTick(now) {
     archRafId = null;
     if (!isVisible || prefersReducedMotion) return;
     var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
-
-    var tr = TRACES[currentKey];
-    var cycle = tr.duration + tr.hold;
-    elapsed += dt;
-    if (elapsed >= cycle) {
-      elapsed = 0;
-    }
-    var frac = Math.min(1, elapsed / tr.duration);
-    renderFrame(frac);
+    var sc = SCENARIOS[currentKey];
+    phase = (phase + dt * sc.speed) % 1;
+    positionBeads(phase);
     archRafId = requestAnimationFrame(archTick);
   }
 
@@ -3937,7 +3685,7 @@ webhook:
     archIo.observe(bay);
   }
 
-  selectTrace('ssrf');
+  selectScenario('normal');
   if (!prefersReducedMotion) {
     lastTime = performance.now();
     archRafId = requestAnimationFrame(archTick);

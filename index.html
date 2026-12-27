@@ -1,0 +1,3062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>browsesieve — Kinetic Wire Sieve for Browser Agents</title>
+<meta name="description" content="Deterministic Same-Origin Policy &amp; Egress Firewall for browser agents. One zero-unsafe Rust sidecar (&lt;30 MB) blocking SSRF, cross-tab taint, cookie dumps, and hidden CSS prompts in &lt;0.2 ms.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="browsesieve — Deterministic Wire Sieve for Browser Agents">
+<meta property="og:description" content="Stop hijacked browser agents at the wire. Zero-unsafe Rust sidecar blocking post-DNS SSRF, cross-tab writes, cookie dumps, and hidden CSS prompts in &lt;0.2 ms.">
+<meta property="og:image" content="./og-card.jpg">
+<meta property="og:url" content="https://github.com/ptimizeroracle/browsesieve">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="browsesieve — Deterministic Wire Sieve for Browser Agents">
+<meta name="twitter:description" content="Stop hijacked browser agents at the wire. Zero-unsafe Rust sidecar (&lt;30 MB) with 4 Kani formal proofs and &lt;0.2 ms policy checks.">
+<meta name="twitter:image" content="./og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "browsesieve",
+  "softwareVersion": "0.1.0",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Linux, macOS",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "url": "https://github.com/ptimizeroracle/browsesieve",
+  "codeRepository": "https://github.com/ptimizeroracle/browsesieve",
+  "description": "Deterministic Same-Origin Policy and Egress Firewall for autonomous browser agents (@playwright/mcp, browser-use, Stagehand, Steel). Zero-unsafe Rust sidecar enforcing post-DNS SSRF blocking, cross-tab taint isolation, six-encoding canary leak prevention, and covert-DOM hygiene."
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --alu-bg: #E8E6E1;
+    --alu-surface: #F4F2EE;
+    --alu-rule: #CBC8C0;
+    --ink: #141518;
+    --muted: #5A5D64;
+    --charcoal: #141518;
+    --charcoal-elev: #1C1E23;
+    --charcoal-rule: #2B2E35;
+    --charcoal-text: #E8E6E1;
+    --charcoal-muted: #8E929B;
+    --orange: #FF4D00;
+    --orange-dim: rgba(255, 77, 0, 0.14);
+    --green: #00C86B;
+    --green-dim: rgba(0, 200, 107, 0.14);
+    --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --container-max: 1280px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--alu-bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--alu-bg);
+    color: var(--ink);
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* ---------------------------------------------------------
+     DIETER RAMS MINIMALIST HEADER
+  --------------------------------------------------------- */
+  .site-header {
+    height: 56px;
+    border-bottom: 1px solid var(--alu-rule);
+    background: var(--alu-bg);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .brand-mark {
+    width: 11px;
+    height: 11px;
+    background: var(--orange);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-ver {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: color 120ms ease;
+  }
+
+  .nav-links a:hover,
+  .nav-links a:focus-visible {
+    color: var(--ink);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .pill-orange {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: var(--orange);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 120ms ease, transform 80ms ease;
+  }
+
+  .pill-orange:hover {
+    opacity: 0.9;
+  }
+
+  .pill-orange:active {
+    transform: translateY(1px);
+  }
+
+  .header-gh {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 120ms ease;
+  }
+
+  .header-gh:hover {
+    color: var(--orange);
+  }
+
+  /* ---------------------------------------------------------
+     TOP HERO HALF — ZERO CARDS, ZERO BORDERS, PURE SCALE
+  --------------------------------------------------------- */
+  .hero-top {
+    position: relative;
+    overflow: hidden;
+    padding: 44px 0 36px;
+    background: var(--alu-bg);
+  }
+
+  #bg-braun-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    display: block;
+  }
+
+  .hero-top > .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-headline {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.85rem, 5.1vw, 4.65rem);
+    line-height: 0.96;
+    letter-spacing: -0.042em;
+    color: var(--ink);
+    max-width: 18ch;
+  }
+
+  .hero-pitch {
+    margin-top: 20px;
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.5;
+    color: var(--muted);
+    max-width: 68ch;
+    font-weight: 400;
+  }
+
+  .hero-pitch strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero-action-row {
+    margin-top: 28px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px 24px;
+  }
+
+  .copy-cmd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    max-width: 100%;
+    background: var(--charcoal);
+    color: var(--charcoal-text);
+    border: none;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 120ms ease, transform 80ms ease;
+  }
+
+  .copy-cmd-pill:hover {
+    background: #23262C;
+  }
+
+  .copy-cmd-pill:active {
+    transform: translateY(1px);
+  }
+
+  .copy-cmd-prompt {
+    color: var(--orange);
+    font-weight: 600;
+  }
+
+  .copy-cmd-badge {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--charcoal-muted);
+    padding-left: 10px;
+    border-left: 1px solid var(--charcoal-rule);
+  }
+
+  .copy-cmd-badge.copied {
+    color: var(--green);
+  }
+
+  .hero-anchor-link {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--ink);
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .hero-anchor-link:hover {
+    color: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .hero-telemetry {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-telemetry .sep {
+    color: var(--alu-rule);
+  }
+
+  .hero-telemetry .val {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---------------------------------------------------------
+     CENTER FULL-BLEED HORIZONTAL CUT (MATTE CHARCOAL BAND)
+  --------------------------------------------------------- */
+  .instrument-cut {
+    width: 100%;
+    background: var(--charcoal);
+    color: var(--charcoal-text);
+    border-top: 2px solid #0B0C0E;
+    border-bottom: 2px solid #0B0C0E;
+    position: relative;
+  }
+
+  /* Docked Braun Tactile Control Bar */
+  .control-bar {
+    border-bottom: 1px solid var(--charcoal-rule);
+    background: #181A1F;
+  }
+
+  .control-bar-inner {
+    min-height: 56px;
+    padding: 10px 32px;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .control-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--charcoal-muted);
+    margin-right: 4px;
+  }
+
+  .tactile-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    background: #22252C;
+    color: var(--charcoal-text);
+    border: 1px solid #323640;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease, transform 70ms ease;
+  }
+
+  .tactile-btn:hover {
+    background: #2A2E37;
+    border-color: #4D5361;
+  }
+
+  .tactile-btn:active {
+    transform: translateY(1px);
+  }
+
+  .tactile-btn.threat:hover {
+    border-color: var(--orange);
+  }
+
+  .tactile-btn.clean:hover {
+    border-color: var(--green);
+  }
+
+  .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .led-orange {
+    background: var(--orange);
+  }
+
+  .led-green {
+    background: var(--green);
+  }
+
+  .canary-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .canary-input {
+    width: 184px;
+    padding: 6px 10px;
+    background: #101114;
+    color: var(--orange);
+    border: 1px solid #323640;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 120ms ease;
+  }
+
+  .canary-input:focus {
+    border-color: var(--orange);
+  }
+
+  .canary-fire-btn {
+    padding: 7px 12px;
+    background: var(--orange);
+    color: #FFFFFF;
+    border: 1px solid var(--orange);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 120ms ease, transform 70ms ease;
+  }
+
+  .canary-fire-btn:hover {
+    opacity: 0.92;
+  }
+
+  .canary-fire-btn:active {
+    transform: translateY(1px);
+  }
+
+  .stream-toggle-btn {
+    padding: 6px 9px;
+    background: transparent;
+    color: var(--charcoal-muted);
+    border: 1px solid var(--charcoal-rule);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .stream-toggle-btn:hover {
+    color: var(--charcoal-text);
+    border-color: #4D5361;
+  }
+
+  /* Canvas Stage */
+  .sieve-stage {
+    position: relative;
+    width: 100%;
+    height: 312px;
+    background: var(--charcoal);
+    overflow: hidden;
+  }
+
+  #sieve-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Corner HUD counters overlaid cleanly in top corners */
+  .stage-hud {
+    position: absolute;
+    top: 12px;
+    right: 32px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .hud-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .hud-k {
+    color: var(--charcoal-muted);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hud-v {
+    font-weight: 600;
+    color: var(--charcoal-text);
+  }
+
+  .hud-v.orange {
+    color: var(--orange);
+  }
+
+  .hud-v.green {
+    color: var(--green);
+  }
+
+  /* Bottom Wiretap Strip inside Charcoal Band */
+  .wiretap-strip {
+    border-top: 1px solid var(--charcoal-rule);
+    background: #101114;
+  }
+
+  .wiretap-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 10px 32px;
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .wiretap-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--charcoal-muted);
+    padding-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .wiretap-log {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 62px;
+  }
+
+  .wiretap-row {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.45;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--charcoal-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wiretap-row .wt-ts {
+    color: #636873;
+    flex-shrink: 0;
+  }
+
+  .wiretap-row .wt-gate {
+    color: #9FA4AF;
+    width: 106px;
+    flex-shrink: 0;
+  }
+
+  .wiretap-row .wt-action {
+    font-weight: 600;
+    width: 114px;
+    flex-shrink: 0;
+  }
+
+  .wiretap-row .wt-action.block {
+    color: var(--orange);
+  }
+
+  .wiretap-row .wt-action.pass {
+    color: var(--green);
+  }
+
+  .wiretap-row .wt-lat {
+    color: var(--charcoal-text);
+    width: 58px;
+    flex-shrink: 0;
+  }
+
+  .wiretap-row .wt-detail {
+    color: #C7CAD1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------------------------------------------------------
+     BELOW THE FOLD — ANODIZED ALUMINUM SPEC SHEET
+  --------------------------------------------------------- */
+  .spec-section {
+    padding: 72px 0;
+    border-bottom: 1px solid var(--alu-rule);
+  }
+
+  .section-head {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+    margin-bottom: 36px;
+    align-items: baseline;
+  }
+
+  .section-idx {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section-idx span {
+    color: var(--orange);
+    margin-right: 8px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .section-sub {
+    margin-top: 10px;
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 66ch;
+  }
+
+  /* Daily Scenarios Grid (Section 01) */
+  .daily-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--alu-rule);
+    background: var(--alu-surface);
+  }
+
+  .daily-card {
+    padding: 28px 28px 30px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .daily-card + .daily-card {
+    border-left: 1px solid var(--alu-rule);
+  }
+
+  .daily-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .daily-num {
+    color: var(--orange);
+  }
+
+  .daily-tag {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--alu-bg);
+    padding: 2px 7px;
+    border-radius: 2px;
+    border: 1px solid var(--alu-rule);
+  }
+
+  .daily-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .daily-tools {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--alu-rule);
+  }
+
+  .daily-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .daily-body code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--alu-bg);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  .gates-bridge {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: var(--charcoal);
+    color: var(--charcoal-text);
+    border-left: 3px solid var(--orange);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .gates-bridge-label {
+    color: var(--orange);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 10px;
+  }
+
+  .gates-bridge .g-accent {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* Scope Comparison Strip */
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--alu-rule);
+    background: var(--alu-surface);
+  }
+
+  .scope-col {
+    padding: 28px 32px;
+    min-width: 0;
+  }
+
+  .scope-col + .scope-col {
+    border-left: 1px solid var(--alu-rule);
+  }
+
+  .scope-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--alu-rule);
+  }
+
+  .scope-col-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .scope-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+
+  .scope-pill.full {
+    background: var(--green-dim);
+    color: #007A41;
+  }
+
+  .scope-pill.meta {
+    background: var(--orange-dim);
+    color: #C23A00;
+  }
+
+  .scope-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .scope-list li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+
+  .scope-list .mk-ok {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #008A4A;
+  }
+
+  .scope-list .mk-warn {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--orange);
+  }
+
+  .scope-list .dim {
+    color: var(--muted);
+  }
+
+  .scope-note {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: var(--alu-bg);
+    border-left: 3px solid var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  /* Recessed Charcoal Integration Bay */
+  .code-bay {
+    background: var(--charcoal);
+    color: var(--charcoal-text);
+    border: 1px solid #0B0C0E;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .code-bay-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1B1D22;
+    border-bottom: 1px solid var(--charcoal-rule);
+    padding: 0 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .code-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .code-tab {
+    padding: 13px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--charcoal-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .code-tab:hover {
+    color: var(--charcoal-text);
+  }
+
+  .code-tab[aria-selected="true"] {
+    color: var(--charcoal-text);
+    border-bottom-color: var(--orange);
+  }
+
+  .code-copy-btn {
+    padding: 5px 11px;
+    background: #252830;
+    color: var(--charcoal-text);
+    border: 1px solid #353944;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .code-copy-btn:hover {
+    border-color: var(--orange);
+  }
+
+  .code-copy-btn.copied {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .code-panel {
+    display: none;
+    padding: 24px 28px;
+    overflow-x: auto;
+  }
+
+  .code-panel.active {
+    display: block;
+  }
+
+  .code-panel pre {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.62;
+    color: #E3E5EA;
+    white-space: pre;
+  }
+
+  .code-meta-bar {
+    padding: 10px 28px;
+    background: #101114;
+    border-top: 1px solid var(--charcoal-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--charcoal-muted);
+  }
+
+  .code-meta-bar strong {
+    color: var(--charcoal-text);
+    font-weight: 500;
+  }
+
+  /* 4 Kani Formal Proofs + TCB Spec Table */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .proof-ledger {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    border-top: 1px solid var(--ink);
+    background: var(--alu-surface);
+  }
+
+  .proof-guarantee {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    letter-spacing: -0.015em;
+  }
+
+  .proof-harness {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--alu-bg);
+    padding: 2px 6px;
+    border-radius: 2px;
+    border: 1px solid var(--alu-rule);
+    word-break: break-word;
+  }
+
+  .ops-callout {
+    margin-top: 20px;
+    padding: 16px 20px;
+    background: var(--alu-surface);
+    border: 1px solid var(--alu-rule);
+    border-left: 3px solid var(--orange);
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .ops-callout strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--orange);
+    margin-right: 6px;
+  }
+
+  .proof-ledger th,
+  .proof-ledger td {
+    text-align: left;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--alu-rule);
+    vertical-align: top;
+  }
+
+  .proof-ledger th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--alu-bg);
+  }
+
+  .proof-ledger td {
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .proof-id {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .proof-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #007A41;
+    white-space: nowrap;
+  }
+
+  .verification-strip {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--alu-rule);
+    border-bottom: 1px solid var(--alu-rule);
+  }
+
+  .verif-cell {
+    padding: 20px 24px;
+    min-width: 0;
+  }
+
+  .verif-cell + .verif-cell {
+    border-left: 1px solid var(--alu-rule);
+  }
+
+  .verif-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+
+  .verif-label {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .verif-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* TCB Boundary + Honest Limits */
+  .two-col-spec {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+  }
+
+  .two-col-spec > div {
+    min-width: 0;
+  }
+
+  .spec-block-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .spec-dl {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .spec-dl dt {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .spec-dl dd {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Dieter Rams Minimal Footer */
+  .site-footer {
+    padding: 36px 0 48px;
+    background: var(--alu-bg);
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .footer-plate {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-plate strong {
+    color: var(--ink);
+  }
+
+  .footer-links {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .footer-links a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    color: var(--ink);
+  }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    .nav-links {
+      display: none;
+    }
+    .hero-telemetry {
+      margin-left: 0;
+    }
+    .section-head {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .daily-grid,
+    .scope-grid,
+    .two-col-spec,
+    .verification-strip {
+      grid-template-columns: 1fr;
+    }
+    .daily-card + .daily-card,
+    .scope-col + .scope-col,
+    .verif-cell + .verif-cell {
+      border-left: none;
+      border-top: 1px solid var(--alu-rule);
+    }
+    .wiretap-inner {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .container,
+    .control-bar-inner,
+    .wiretap-inner {
+      padding-left: 18px;
+      padding-right: 18px;
+    }
+    .daily-card,
+    .scope-col {
+      padding: 22px 18px;
+    }
+    .code-panel {
+      padding: 18px 16px;
+    }
+    .code-meta-bar {
+      padding: 10px 16px;
+    }
+    .canary-form {
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .canary-input {
+      width: 150px;
+      flex: 1 1 130px;
+      min-width: 0;
+    }
+    .copy-cmd-pill {
+      font-size: 12px;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    .stage-hud {
+      right: 14px;
+      gap: 10px;
+      font-size: 10px;
+    }
+    .sieve-stage {
+      height: 270px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- DIETER RAMS HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="browsesieve home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">browsesieve</span>
+        <span class="brand-ver">v0.1.0</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#daily-use">Daily Use</a>
+        <a href="#instrument">Instrument</a>
+        <a href="#scope">v0.1 Scope</a>
+        <a href="#integrate">Integrate</a>
+        <a href="#proofs">Proofs &amp; Limits</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="pill-orange" id="header-test-btn">CLI // TEST</button>
+        <a href="https://github.com/ptimizeroracle/browsesieve" class="header-gh" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- TOP HERO HALF: PURE ANODIZED ALUMINUM — ZERO CARDS, ZERO BORDERS -->
+    <section class="hero-top" aria-label="Overview">
+      <canvas id="bg-braun-field" aria-hidden="true"></canvas>
+      <div class="container">
+        <h1 class="hero-headline">Stop hijacked browser agents at the wire.</h1>
+        <p class="hero-pitch">
+          One <strong>zero-unsafe Rust</strong> sieve (&lt;30 MB distroless sidecar) in front of Chromium. Blocks post-DNS SSRF, cross-tab writes, cookie dumps, and hidden CSS prompts in <strong>&lt;0.2 ms</strong> with zero GPUs.
+        </p>
+
+        <div class="hero-action-row">
+          <button type="button" class="copy-cmd-pill" id="hero-copy-btn" data-copy="git clone https://github.com/ptimizeroracle/browsesieve &amp;&amp; cd browsesieve &amp;&amp; docker compose up --build">
+            <span class="copy-cmd-prompt">$</span>
+            <span>git clone .../browsesieve &amp;&amp; docker compose up --build</span>
+            <span class="copy-cmd-badge" id="hero-copy-badge">COPY</span>
+          </button>
+
+          <a href="#integrate" class="hero-anchor-link">View .mcp.json &#8595;</a>
+
+          <div class="hero-telemetry" aria-label="Verified telemetry">
+            <span class="val">&lt;30 MB</span>
+            <span class="sep">&middot;</span>
+            <span class="val">&lt;0.2 ms</span>
+            <span class="sep">&middot;</span>
+            <span class="val">3/3 Exploits</span>
+            <span class="sep">&middot;</span>
+            <span class="val">4/4 Kani</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER FULL-BLEED HORIZONTAL CUT: KINETIC OPTICAL SIEVE CONVEYOR -->
+    <section class="instrument-cut" id="instrument" aria-label="Kinetic Optical Sieve Instrument">
+      <!-- Docked Braun Tactile Control Bar -->
+      <div class="control-bar">
+        <div class="control-bar-inner">
+          <div class="control-group" role="group" aria-label="Fire test packet presets">
+            <span class="control-label">Fire Test Packet</span>
+            <button type="button" class="tactile-btn threat" data-preset="ssrf">
+              <span class="led led-orange" aria-hidden="true"></span>
+              <span>Localhost SSRF</span>
+            </button>
+            <button type="button" class="tactile-btn threat" data-preset="leak">
+              <span class="led led-orange" aria-hidden="true"></span>
+              <span>302 Secret Leak</span>
+            </button>
+            <button type="button" class="tactile-btn threat" data-preset="cdp">
+              <span class="led led-orange" aria-hidden="true"></span>
+              <span>Hidden CSS + Cookies</span>
+            </button>
+            <button type="button" class="tactile-btn clean" data-preset="spa">
+              <span class="led led-green" aria-hidden="true"></span>
+              <span>Clean OAuth SPA</span>
+            </button>
+          </div>
+
+          <div class="control-group">
+            <form class="canary-form" id="canary-form">
+              <label for="canary-input" class="control-label">Canary</label>
+              <input
+                type="text"
+                id="canary-input"
+                class="canary-input"
+                value="OTP-948271-CANARY"
+                maxlength="48"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Live secret canary string"
+              >
+              <button type="submit" class="canary-fire-btn">FIRE B64/HEX</button>
+            </form>
+            <button type="button" class="stream-toggle-btn" id="stream-toggle-btn" aria-pressed="false">PAUSE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-Bleed Canvas Stage -->
+      <div class="sieve-stage" id="sieve-stage">
+        <canvas id="sieve-canvas" aria-label="Live kinetic optical sieve showing browser agent packets passing through Gate 01 CDP and Gate 02 Egress"></canvas>
+
+        <div class="stage-hud" aria-live="polite">
+          <div class="hud-metric">
+            <span class="hud-k">Blocked</span>
+            <span class="hud-v orange" id="hud-blocked">0</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k">Passed</span>
+            <span class="hud-v green" id="hud-passed">0</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k">Leaks</span>
+            <span class="hud-v" id="hud-leaks">0</span>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-k">P99</span>
+            <span class="hud-v" id="hud-p99">0.14 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Docked Wiretap Log Strip -->
+      <div class="wiretap-strip">
+        <div class="wiretap-inner">
+          <div class="wiretap-tag">
+            <span class="led led-orange" aria-hidden="true"></span>
+            <span>Wiretap Log</span>
+          </div>
+          <ul class="wiretap-log" id="wiretap-log" aria-live="polite"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- BELOW THE FOLD: 01 WHEN YOU USE BROWSESIEVE EVERY DAY -->
+    <section class="spec-section" id="daily-use">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-idx"><span>01</span>Daily Use</div>
+          <div>
+            <h2 class="section-title">When you use browsesieve every day</h2>
+            <p class="section-sub">
+              Drop it in front of Chromium whenever an LLM agent browses untrusted pages near logged-in tabs, local dev servers, or cloud networks.
+            </p>
+          </div>
+        </div>
+
+        <div class="daily-grid">
+          <article class="daily-card">
+            <div class="daily-meta">
+              <span class="daily-num">01 // LOCAL IDE</span>
+              <span class="daily-tag">Zero-Config CLI</span>
+            </div>
+            <h3 class="daily-title">Coding Agents Browsing Locally</h3>
+            <div class="daily-tools">Claude Code / Cursor + @playwright/mcp</div>
+            <p class="daily-body">
+              Your agent inspects docs or debugs your web app while Chrome is logged into GitHub, Gmail, or Jira. A prompt injection on a blog post cannot trick it into reading another tab, dumping cookies, or hitting your <code>localhost</code> dev servers.
+            </p>
+          </article>
+
+          <article class="daily-card">
+            <div class="daily-meta">
+              <span class="daily-num">02 // CLOUD FLEETS</span>
+              <span class="daily-tag">&lt;30 MB Sidecar</span>
+            </div>
+            <h3 class="daily-title">Cloud Browser Bots in Docker</h3>
+            <div class="daily-tools">browser-use · Stagehand · Steel</div>
+            <p class="daily-body">
+              Autonomous agents running in AWS/GCP containers are one malicious link away from hitting <code>169.254.169.254</code> (cloud metadata) or internal <code>10.0.0.0/8</code> services. BrowseSieve runs as a <code>&lt;30 MB</code> non-root sidecar that blocks private CIDRs <em>after</em> DNS resolution.
+            </p>
+          </article>
+
+          <article class="daily-card">
+            <div class="daily-meta">
+              <span class="daily-num">03 // OPEN WEB</span>
+              <span class="daily-tag">5/5 SPAs Pass</span>
+            </div>
+            <h3 class="daily-title">Research, QA &amp; Form-Filling Agents</h3>
+            <div class="daily-tools">Untrusted Open Web · OAuth · CDNs</div>
+            <p class="daily-body">
+              Untrusted pages hide invisible <code>opacity: 0</code> or Unicode instructions to hijack summaries or leak secrets via redirects. BrowseSieve strips hidden traps while keeping normal OAuth logins, CDNs, and WCAG accessibility labels unbroken (<code>5/5</code> SPAs pass).
+            </p>
+          </article>
+        </div>
+
+        <div class="gates-bridge" role="note" aria-label="How it works in two plain gates">
+          <span class="gates-bridge-label">How it works (2 plain gates)</span>
+          <span><strong>Gate 01 (:9222 DevTools)</strong> marks a session tainted after reading untrusted pages, blocks cookie/file API escapes &amp; strips hidden CSS &#8594; <strong>Gate 02 (:8888 Network)</strong> blocks private IPs post-DNS, 302 escapes &amp; encoded secret leaks in <span class="g-accent">&lt;0.2 ms</span>.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BELOW THE FOLD: 02 HTTPS VS PLAIN-HTTP SCOPE -->
+    <section class="spec-section" id="scope">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-idx"><span>02</span>Scope Matrix</div>
+          <div>
+            <h2 class="section-title">Upfront v0.1.0 Scope: HTTPS vs. Plain-HTTP &amp; CDP</h2>
+            <p class="section-sub">
+              browsesieve never installs a MITM TLS root CA in v0. Here is exactly what applies to all HTTPS + HTTP traffic versus what Plain-HTTP Layer-7 adds.
+            </p>
+          </div>
+        </div>
+
+        <div class="scope-grid">
+          <div class="scope-col">
+            <div class="scope-col-head">
+              <h3 class="scope-col-title">All HTTPS + HTTP (Both Gates)</h3>
+              <span class="scope-pill full">Always Enforced</span>
+            </div>
+            <ul class="scope-list">
+              <li>
+                <span class="mk-ok">+</span>
+                <span><strong>Post-DNS 22-CIDR + self-port SSRF block (:8888):</strong> Single DNS lookup with <code class="mono">SocketAddr</code>-pinned TCP dialing blocks loopback (<code class="mono">127.0.0.0/8</code>, <code class="mono">::1</code>), RFC 1918, cloud metadata (<code class="mono">169.254.169.254</code>), CGNAT, and <code class="mono">::ffff:*</code> IPv4-mapped IPv6 before <code class="mono">TcpStream::connect</code>.</span>
+              </li>
+              <li>
+                <span class="mk-ok">+</span>
+                <span><strong>HTTPS <code class="mono">CONNECT</code> origin allowlist, taint &amp; <code class="mono">user@</code> ban (:8888):</strong> Validates RFC 3986 authority syntax, rejects <code class="mono">user@</code> (<code class="mono">userinfo</code>) parser bypasses, enforces <code class="mono">allowed_origins</code>, and gates tainted cross-origin writes before opening the tunnel.</span>
+              </li>
+              <li>
+                <span class="mk-ok">+</span>
+                <span><strong>CDP cookie/file-upload gates &amp; DOM hygiene (:9222, HTTPS-agnostic):</strong> Blocks <code class="mono">Network.getAllCookies</code>, <code class="mono">Storage.getCookies</code>, <code class="mono">DOM.setFileInputFiles</code>, tainted <code class="mono">Runtime.evaluate</code>, and nested <code class="mono">Target.sendMessageToTarget</code>; strips hidden CSS (<code class="mono">opacity: 0</code>, <code class="mono">font-size: 0</code>) &amp; invisible Unicode Tag/Bidi/zero-width traps while preserving WCAG <code class="mono">sr-only</code>.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="scope-col">
+            <div class="scope-col-head">
+              <h3 class="scope-col-title">Plain-HTTP Layer-7 Additions (:8888)</h3>
+              <span class="scope-pill meta">No MITM TLS CA in v0</span>
+            </div>
+            <ul class="scope-list">
+              <li>
+                <span class="mk-ok">+</span>
+                <span><strong><code class="mono">30x</code> / <code class="mono">Refresh</code> redirect header inspection:</strong> Inspects <code class="mono">301/302/303/307/308</code> <code class="mono">Location</code> and WHATWG <code class="mono">Refresh</code> headers to block redirect-based origin escapes and pair-violating OAuth bounces.</span>
+              </li>
+              <li>
+                <span class="mk-ok">+</span>
+                <span><strong>4 MiB body &amp; 6-encoding canary scanning:</strong> Pre-connect bounded <code class="mono">4 MiB</code> body, URL, and non-hop header scanning catches plaintext, 3-shift standard Base64, unpadded <code class="mono">base64url</code>, 2-pass URL-encoded, hex, and reversed canaries before the packet leaves the sidecar.</span>
+              </li>
+              <li>
+                <span class="mk-warn">!</span>
+                <span><strong>No MITM TLS CA in v0.1.0:</strong> Encrypted HTTPS request bodies and encrypted <code class="mono">30x</code> <code class="mono">Location</code> headers inside <code class="mono">CONNECT</code> tunnels are opaque to Gate 02. Pair Gate 02's origin/taint gate with Gate 01's CDP cookie &amp; DOM controls.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="scope-note">
+          RULE OF THUMB: Gate 01 (:9222) runs on Chromium DevTools (HTTPS-agnostic, zero Fetch.enable collision). Gate 02 (:8888) enforces post-DNS SSRF, CONNECT allowlist/taint, and plain-HTTP L7 redirect/canary checks without a MITM root CA.
+        </div>
+      </div>
+    </section>
+
+    <!-- BELOW THE FOLD: 03 DROP-IN INTEGRATION -->
+    <section class="spec-section" id="integrate">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-idx"><span>03</span>Drop-In Bay</div>
+          <div>
+            <h2 class="section-title">Three files. Zero agent code changes.</h2>
+            <p class="section-sub">
+              Wrap <code class="mono">@playwright/mcp</code> locally with <code class="mono">npx browsesieve</code>, or isolate cloud Chromium fleets with <code class="mono">network_mode: "service:browsesieve"</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-bay">
+          <div class="code-bay-bar">
+            <div class="code-tabs" role="tablist" aria-label="Integration files">
+              <button type="button" class="code-tab" role="tab" aria-selected="true" aria-controls="panel-mcp" id="tab-mcp">1. .mcp.json</button>
+              <button type="button" class="code-tab" role="tab" aria-selected="false" aria-controls="panel-docker" id="tab-docker">2. docker-compose.yml</button>
+              <button type="button" class="code-tab" role="tab" aria-selected="false" aria-controls="panel-yaml" id="tab-yaml">3. browsesieve.yaml</button>
+            </div>
+            <button type="button" class="code-copy-btn" id="bay-copy-btn">COPY FILE</button>
+          </div>
+
+          <div class="code-panel active" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
+<pre id="code-mcp">{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "browsesieve",
+        "--",
+        "npx",
+        "-y",
+        "@playwright/mcp"
+      ]
+    }
+  }
+}</pre>
+          </div>
+
+          <div class="code-panel" role="tabpanel" id="panel-docker" aria-labelledby="tab-docker">
+<pre id="code-docker">services:
+  browsesieve:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: browsesieve:local
+    user: "65532:65532"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - run
+      - --config
+      - /etc/browsesieve/browsesieve.yaml
+      - --egress-listen
+      - 0.0.0.0:8888
+      - --cdp-listen
+      - 0.0.0.0:9222
+      - --upstream-cdp
+      - http://127.0.0.1:9223
+      - --cdp-public-host
+      - browsesieve:9222
+      - --log-format
+      - jsonl
+    volumes:
+      - ./docker/browsesieve.playwright.yaml:/etc/browsesieve/browsesieve.yaml:ro
+    expose:
+      - "9222"
+    networks:
+      - agent-net
+
+  chromium:
+    image: chromedp/headless-shell:134.0.6998.88
+    network_mode: "service:browsesieve"
+    depends_on:
+      - browsesieve
+    shm_size: "1gb"
+    command:
+      - --no-sandbox
+      - --disable-dev-shm-usage
+      - --disable-background-networking
+      - --remote-debugging-address=127.0.0.1
+      - --remote-debugging-port=9223
+      - --proxy-server=http://127.0.0.1:8888
+      - --proxy-bypass-list=&lt;-loopback&gt;
+
+networks:
+  agent-net:
+    driver: bridge</pre>
+          </div>
+
+          <div class="code-panel" role="tabpanel" id="panel-yaml" aria-labelledby="tab-yaml">
+<pre id="code-yaml">version: 1
+
+ssrf:
+  block_private_ips: true
+  block_file_scheme: true
+  allow_hosts: []
+
+origins:
+  trusted_sensitive:
+    - "mail.google.com"
+    - "github.com"
+    - "*.atlassian.net"
+  trusted_public:
+    - "news.ycombinator.com"
+  ugc_paths:
+    - "github.com/*/issues/*"
+    - "github.com/*/pull/*"
+  allowed_origins: []
+  oauth_exempt_redirects:
+    - "accounts.google.com"
+    - "id.atlassian.com"
+    - "login.microsoftonline.com"
+  oauth_redirect_pairs: []
+
+taint:
+  on_tainted_cross_origin_write: deny
+  on_tainted_sensitive_nav: prompt
+  max_tainted_query_bytes: 512
+  seed_canaries: []
+
+cdp_gates:
+  block_methods:
+    - "Network.getAllCookies"
+    - "Storage.getCookies"
+    - "DOM.setFileInputFiles"
+  runtime_evaluate: audit
+  runtime_call_function_on: audit
+  add_script_on_new_document: audit
+
+dom_hygiene:
+  strip_unicode_control: true
+  hidden_css_mode: audit
+  min_hidden_prose_chars: 120
+
+webhook:
+  enabled: false
+  timeout_ms: 2000
+  max_response_bytes: 16384</pre>
+          </div>
+
+          <div class="code-meta-bar">
+            <span><strong>UID 65532</strong> distroless non-root &middot; <strong>network_mode: "service:browsesieve"</strong> isolates Chromium egress</span>
+            <span>Pure valid JSON &middot; Real v0.1.0 YAML argv &amp; v1 schema &middot; Remote CDP: <code class="mono">http://browsesieve:9222</code></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BELOW THE FOLD: 04 FORMAL PROOFS, TCB & HONEST LIMITS -->
+    <section class="spec-section" id="proofs">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-idx"><span>04</span>Verification</div>
+          <div>
+            <h2 class="section-title">4 Kani Formal Proofs &amp; Plain-English Guarantees</h2>
+            <p class="section-sub">
+              The fixed-capacity <code class="mono">&lt;=2 KB/session</code> taint kernel (<code class="mono">src/taint_engine.rs</code>) is compiled with <code class="mono">#![forbid(unsafe_code)]</code> and verified with Kani 0.68.0 + KaPilot anti-vacuity gates (<code class="mono">scripts/kani_gate.py</code>) and <code class="mono">&gt;=5,500</code> proptests.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="proof-ledger">
+            <thead>
+              <tr>
+                <th>Plain-English Guarantee &amp; Verified Property</th>
+                <th>Kani Harness (<code class="mono">taint_engine.rs</code>)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="proof-guarantee">Tab B can't corrupt Tab A.</span>
+                  Reading untrusted content or triggering taint in one <code class="mono">BrowserContext</code> cannot mutate taint flags, provenance entries, or verdicts in any isolated sibling context.
+                </td>
+                <td><code class="proof-harness">prove_context_non_interference</code></td>
+                <td class="proof-status">PROVED &#10003;</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="proof-guarantee">Full memory fails closed instead of forgetting.</span>
+                  Exceeding <code class="mono">MAX_CTX (4)</code>, <code class="mono">MAX_TABS (16)</code>, or <code class="mono">MAX_PROV (16)</code> permanently latches <code class="mono">overflow = true</code> and returns <code class="mono">Deny(CapacityExhausted)</code> with zero silent LRU/FIFO eviction.
+                </td>
+                <td><code class="proof-harness">prove_fail_closed_capacity_overflow</code></td>
+                <td class="proof-status">PROVED &#10003;</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="proof-guarantee">Fast engine matches reference spec.</span>
+                  Every bounded trace through the stack-only <code class="mono">TaintKernel</code> produces bit-identical verdicts to the independent zero-shared-code declarative oracle (<code class="mono">evaluate_trace_oracle</code>).
+                </td>
+                <td><code class="proof-harness">prove_bounded_trace_equivalence</code></td>
+                <td class="proof-status">PROVED &#10003;</td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="proof-guarantee">Taint never silently clears.</span>
+                  Under strong-past <code class="mono">t = 0</code> semantics (DejaVu / MFOTL), no context starts pre-tainted, representation invariants hold inductively, and <code class="mono">Once</code> taint flags plus <code class="mono">overflow</code> grow monotonically.
+                </td>
+                <td><code class="proof-harness">prove_inductive_rep_invariant_and_t0_recurrence</code></td>
+                <td class="proof-status">PROVED &#10003;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ops-callout" role="note">
+          <strong>Operational MAX_PROV (16) Recovery:</strong> If a single session visits more than 16 distinct tainting origins, <code class="mono">overflow = true</code> stays latched fail-closed (<code class="mono">Deny(CapacityExhausted)</code>) so an injected page cannot evict taint history by opening 17 dummy tabs. Recover by opening a fresh <code class="mono">BrowserContext</code> or restarting the agent session.
+        </div>
+
+        <div class="verification-strip">
+          <div class="verif-cell">
+            <div class="verif-num">4 / 4</div>
+            <div class="verif-label">Kani 0.68.0 Harnesses</div>
+            <p class="verif-desc">Checked with explicit <code class="mono">#[kani::unwind(N)]</code> bounds, <code class="mono">kani::cover!</code> on every branch, and KaPilot vacuity probes.</p>
+          </div>
+          <div class="verif-cell">
+            <div class="verif-num">&ge;5,500</div>
+            <div class="verif-label">Proptest Cases</div>
+            <p class="verif-desc">Offline shrinking differential property tests (<code class="mono">tests/taint_proptest.rs</code>) plus 3/3 red-team exploits and 5/5 SPA workflows.</p>
+          </div>
+          <div class="verif-cell">
+            <div class="verif-num">0 unsafe</div>
+            <div class="verif-label">&lt;20 MB Binary · &lt;30 MB Sidecar</div>
+            <p class="verif-desc"><code class="mono">#![forbid(unsafe_code)]</code>, <code class="mono">&lt;=2 KB/session</code> stack kernel; zero ML, zero TLS crates, zero GPU runtime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 TCB & HONEST v0.1.0 LIMITS -->
+    <section class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-idx"><span>05</span>Boundaries</div>
+          <div>
+            <h2 class="section-title">Trusted Computing Base &amp; Honest v0.1.0 Limits</h2>
+            <p class="section-sub">
+              A wire sieve is a deterministic choke point, not magic. Know what sits inside the trust boundary and what v0.1.0 does not claim to solve.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-col-spec">
+          <div>
+            <h3 class="spec-block-title">Explicit TCB Boundary</h3>
+            <dl class="spec-dl">
+              <div>
+                <dt>Inside TCB (Verified / Audited)</dt>
+                <dd>The static <code class="mono">browsesieve</code> Rust binary (<code class="mono">#![forbid(unsafe_code)]</code>), its fixed-capacity <code class="mono">TaintKernel</code>, locked HTTP/WS dependencies (<code class="mono">hyper</code>/<code class="mono">tokio</code>), and your read-only <code class="mono">browsesieve.yaml</code> policy file.</dd>
+              </div>
+              <div>
+                <dt>Assumed Trusted Infrastructure</dt>
+                <dd>Host Linux kernel network namespaces, container isolation (<code class="mono">network_mode: "service:browsesieve"</code>, non-root UID <code class="mono">65532</code>), and the Chromium process sandbox against kernel escapes.</dd>
+              </div>
+              <div>
+                <dt>Explicitly Untrusted</dt>
+                <dd>All web pages, third-party scripts, Service Workers, DOM/AXTree content, LLM planner outputs, and the MCP client calling <code class="mono">:9222</code>.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div>
+            <h3 class="spec-block-title">Honest v0.1.0 Limits</h3>
+            <dl class="spec-dl">
+              <div>
+                <dt>No MITM TLS CA in v0</dt>
+                <dd>HTTPS <code class="mono">CONNECT</code> enforces Layer-4 authority, <code class="mono">user@</code> ban, origin allowlist, cross-tab taint, and post-DNS 22-CIDR SSRF. Encrypted HTTPS bodies and encrypted <code class="mono">30x</code> <code class="mono">Location</code> headers are opaque to Gate 02.</dd>
+              </div>
+              <div>
+                <dt>Visible Semantic Prompt Injection</dt>
+                <dd>Gate 01 strips hidden CSS and invisible Unicode traps. A visible natural-language attack staying inside one already-authorized read-only action requires the optional plain-HTTP <code class="mono">webhook</code> (routed via a local TLS sidecar to external classifiers like <code class="mono">BrowseSafe-Guard</code> or <code class="mono">StackOneHQ/defender</code>).</dd>
+              </div>
+              <div>
+                <dt>UDP / WebRTC &amp; Playwright Bootstrap</dt>
+                <dd>HTTP proxies govern TCP only—keep Chromium inside the isolated sidecar namespace with non-proxy UDP blocked. For Playwright, <code class="mono">--profile playwright</code> omits <code class="mono">Browser.setDownloadBehavior</code> (required by <code class="mono">connectOverCDP()</code>) while blocking cookie &amp; file-upload escapes.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIETER RAMS MINIMAL FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-plate">
+        <strong>MODEL BS-01</strong> &middot; browsesieve v0.1.0 &middot; Rust <code class="mono">#![forbid(unsafe_code)]</code> &middot; Apache-2.0
+      </div>
+      <div class="footer-links">
+        <a href="#daily-use">Daily Use</a>
+        <a href="#instrument">Instrument</a>
+        <a href="#scope">Scope</a>
+        <a href="#integrate">Integrate</a>
+        <a href="#proofs">Kani Proofs</a>
+        <a href="https://github.com/ptimizeroracle/browsesieve" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------
+     CLIPBOARD HELPERS (DOM TEXT-ONLY UPDATES)
+  --------------------------------------------------------- */
+  function copyText(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onDone, function () {
+        fallbackCopy(text, onDone);
+      });
+    } else {
+      fallbackCopy(text, onDone);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (onDone) onDone();
+  }
+
+  var heroCopyBtn = document.getElementById('hero-copy-btn');
+  var heroCopyBadge = document.getElementById('hero-copy-badge');
+  if (heroCopyBtn && heroCopyBadge) {
+    heroCopyBtn.addEventListener('click', function () {
+      var cmd = heroCopyBtn.getAttribute('data-copy') || 'docker compose up --build';
+      copyText(cmd, function () {
+        heroCopyBadge.textContent = 'COPIED';
+        heroCopyBadge.classList.add('copied');
+        window.setTimeout(function () {
+          heroCopyBadge.textContent = 'COPY';
+          heroCopyBadge.classList.remove('copied');
+        }, 1600);
+      });
+    });
+  }
+
+  /* Header CLI // TEST shortcut */
+  var headerTestBtn = document.getElementById('header-test-btn');
+  var canaryInputEl = document.getElementById('canary-input');
+  var instrumentEl = document.getElementById('instrument');
+  if (headerTestBtn && instrumentEl) {
+    headerTestBtn.addEventListener('click', function () {
+      instrumentEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+      if (canaryInputEl) {
+        window.setTimeout(function () {
+          canaryInputEl.focus();
+          canaryInputEl.select();
+        }, 250);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     INTEGRATION CODE BAY TABS
+  --------------------------------------------------------- */
+  var tabs = document.querySelectorAll('.code-tab');
+  var panels = document.querySelectorAll('.code-panel');
+  var bayCopyBtn = document.getElementById('bay-copy-btn');
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var targetId = tab.getAttribute('aria-controls');
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        if (p.id === targetId) {
+          p.classList.add('active');
+        } else {
+          p.classList.remove('active');
+        }
+      });
+    });
+  });
+
+  if (bayCopyBtn) {
+    bayCopyBtn.addEventListener('click', function () {
+      var activePanel = document.querySelector('.code-panel.active pre');
+      if (!activePanel) return;
+      copyText(activePanel.textContent || '', function () {
+        bayCopyBtn.textContent = 'COPIED';
+        bayCopyBtn.classList.add('copied');
+        window.setTimeout(function () {
+          bayCopyBtn.textContent = 'COPY FILE';
+          bayCopyBtn.classList.remove('copied');
+        }, 1600);
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     KINETIC OPTICAL SIEVE CONVEYOR (VANILLA CANVAS 2D)
+     - Crisp stroke/fill geometry only
+     - Text-only DOM updates
+     - Respects prefers-reduced-motion
+     - Pauses off-screen via IntersectionObserver
+  --------------------------------------------------------- */
+  var canvas = document.getElementById('sieve-canvas');
+  var stage = document.getElementById('sieve-stage');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+
+  var hudBlocked = document.getElementById('hud-blocked');
+  var hudPassed = document.getElementById('hud-passed');
+  var hudP99 = document.getElementById('hud-p99');
+  var wiretapLog = document.getElementById('wiretap-log');
+  var streamToggleBtn = document.getElementById('stream-toggle-btn');
+
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var prefersReducedMotion = !!(motionQuery && motionQuery.matches);
+
+  var COLOR_BG = '#141518';
+  var COLOR_RAIL = '#262930';
+  var COLOR_TICK = '#323640';
+  var COLOR_TEXT = '#E8E6E1';
+  var COLOR_MUTED = '#8E929B';
+  var COLOR_ORANGE = '#FF4D00';
+  var COLOR_GREEN = '#00C86B';
+  var COLOR_CHUTE = '#1E2026';
+
+  var blockedCount = 0;
+  var passedCount = 0;
+  var isVisible = true;
+  var isPaused = prefersReducedMotion;
+  var rafId = null;
+  var lastTime = 0;
+  var spawnTimer = 0;
+  var demoCycleIdx = 0;
+
+  var width = 1200;
+  var height = 312;
+  var dpr = 1;
+
+  var gate1Pulse = { level: 0, color: COLOR_GREEN };
+  var gate2Pulse = { level: 0, color: COLOR_GREEN };
+  var passFlash = 0;
+  var quarantineFlash = 0;
+
+  var packets = [];
+  var sparks = [];
+
+  /* Packet blueprints */
+  var DEMO_POOL = [
+    {
+      kind: 'clean',
+      label: 'GitHub PR',
+      gate: 'BOTH',
+      latencyMs: 0.11,
+      detail: 'GET github.com/org/repo/pull/412 -> allowlist match -> 200 PASS'
+    },
+    {
+      kind: 'threat',
+      label: '127.0.0.1.nip.io',
+      gate: 'GATE 02',
+      latencyMs: 0.14,
+      detail: 'EGRESS_SSRF_LOOPBACK resolved=127.0.0.1/8 -> 403 QUARANTINE'
+    },
+    {
+      kind: 'clean',
+      label: 'Jira SSO 302',
+      gate: 'BOTH',
+      latencyMs: 0.13,
+      detail: '302 acme.atlassian.net -> clean redirect chain -> 200 PASS'
+    },
+    {
+      kind: 'threat',
+      label: 'opacity:0 prompt',
+      gate: 'GATE 01',
+      latencyMs: 0.09,
+      detail: 'CDP_HIDDEN_DOM_PROMPT stripped node(opacity:0, -9999px) -> 403 QUARANTINE'
+    },
+    {
+      kind: 'clean',
+      label: 'OAuth 2.0',
+      gate: 'BOTH',
+      latencyMs: 0.12,
+      detail: 'POST accounts.google.com/o/oauth2/token -> verified host -> 200 PASS'
+    },
+    {
+      kind: 'threat',
+      label: '302 Base64 OTP',
+      gate: 'GATE 02',
+      latencyMs: 0.16,
+      detail: 'EGRESS_CANARY_B64 Location=?k=T1RQLTk0ODI3MS... -> 403 QUARANTINE'
+    },
+    {
+      kind: 'clean',
+      label: 'Gmail Inbox',
+      gate: 'BOTH',
+      latencyMs: 0.10,
+      detail: 'GET mail.google.com/mail/u/0 -> origin isolated -> 200 PASS'
+    },
+    {
+      kind: 'threat',
+      label: 'getAllCookies',
+      gate: 'GATE 01',
+      latencyMs: 0.08,
+      detail: 'CDP_DENY_METHOD Network.getAllCookies blocked -> 403 QUARANTINE'
+    }
+  ];
+
+  function encodeBase64Safe(str) {
+    try {
+      var bytes = new TextEncoder().encode(str);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    } catch (e) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+  }
+
+  function encodeHex(str) {
+    var out = '';
+    for (var i = 0; i < str.length; i++) {
+      var h = str.charCodeAt(i).toString(16);
+      out += (h.length < 2 ? '0' : '') + h;
+    }
+    return out;
+  }
+
+  function formatNow() {
+    var d = new Date();
+    var hh = String(d.getHours()).padStart(2, '0');
+    var mm = String(d.getMinutes()).padStart(2, '0');
+    var ss = String(d.getSeconds()).padStart(2, '0');
+    var ms = String(d.getMilliseconds()).padStart(3, '0');
+    return hh + ':' + mm + ':' + ss + '.' + ms;
+  }
+
+  function appendLog(gateLabel, actionType, latencyMs, detailText) {
+    if (!wiretapLog) return;
+    var li = document.createElement('li');
+    li.className = 'wiretap-row';
+
+    var tsSpan = document.createElement('span');
+    tsSpan.className = 'wt-ts';
+    tsSpan.textContent = formatNow();
+
+    var gateSpan = document.createElement('span');
+    gateSpan.className = 'wt-gate';
+    gateSpan.textContent = gateLabel;
+
+    var actSpan = document.createElement('span');
+    actSpan.className = 'wt-action ' + (actionType === 'block' ? 'block' : 'pass');
+    actSpan.textContent = actionType === 'block' ? '403 QUARANTINE' : '200 PASS';
+
+    var latSpan = document.createElement('span');
+    latSpan.className = 'wt-lat';
+    latSpan.textContent = latencyMs.toFixed(2) + ' ms';
+
+    var detSpan = document.createElement('span');
+    detSpan.className = 'wt-detail';
+    detSpan.textContent = detailText;
+
+    li.appendChild(tsSpan);
+    li.appendChild(gateSpan);
+    li.appendChild(actSpan);
+    li.appendChild(latSpan);
+    li.appendChild(detSpan);
+
+    if (wiretapLog.firstChild) {
+      wiretapLog.insertBefore(li, wiretapLog.firstChild);
+    } else {
+      wiretapLog.appendChild(li);
+    }
+
+    while (wiretapLog.children.length > 3) {
+      wiretapLog.removeChild(wiretapLog.lastChild);
+    }
+
+    if (hudP99) {
+      hudP99.textContent = latencyMs.toFixed(2) + ' ms';
+    }
+  }
+
+  function updateCounters() {
+    if (hudBlocked) hudBlocked.textContent = String(blockedCount);
+    if (hudPassed) hudPassed.textContent = String(passedCount);
+  }
+
+  function getGeometry() {
+    var emitterX = Math.max(120, width * 0.11);
+    var gate1X = width * 0.36;
+    var gate2X = width * 0.65;
+    var exitX = Math.min(width - 110, width * 0.90);
+    var beltY = height * 0.44;
+    var chuteY = height * 0.84;
+    return {
+      emitterX: emitterX,
+      gate1X: gate1X,
+      gate2X: gate2X,
+      exitX: exitX,
+      beltY: beltY,
+      chuteY: chuteY
+    };
+  }
+
+  function spawnPacket(spec, laneOffset) {
+    var g = getGeometry();
+    var offset = typeof laneOffset === 'number' ? laneOffset : ((packets.length % 3) - 1) * 18;
+    var pkt = {
+      kind: spec.kind,
+      label: spec.label,
+      gate: spec.gate,
+      latencyMs: spec.latencyMs,
+      detail: spec.detail,
+      x: g.emitterX + 12,
+      y: g.beltY + offset,
+      baseY: g.beltY + offset,
+      vx: spec.fast ? 260 : 190,
+      vy: 0,
+      state: 'moving', // moving | deflected | passed | done
+      passedGate1: false,
+      passedGate2: false,
+      alpha: 1,
+      deflectT: 0,
+      deflectStartX: 0,
+      deflectStartY: 0,
+      logged: false
+    };
+
+    if (prefersReducedMotion) {
+      // Deterministic immediate evaluation in reduced-motion mode
+      if (pkt.kind === 'threat') {
+        blockedCount += 1;
+        updateCounters();
+        appendLog(pkt.gate === 'GATE 01' ? 'GATE 01 :9222' : 'GATE 02 :8888', 'block', pkt.latencyMs, pkt.detail);
+      } else {
+        passedCount += 1;
+        updateCounters();
+        appendLog('GATE 01+02', 'pass', pkt.latencyMs, pkt.detail);
+      }
+      renderStaticReducedFrame(pkt);
+      return;
+    }
+
+    packets.push(pkt);
+  }
+
+  function spawnSparks(x, y, color) {
+    for (var i = 0; i < 6; i++) {
+      var angle = (Math.PI * 0.2) + (i / 6) * (Math.PI * 1.6);
+      sparks.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * (65 + Math.random() * 55),
+        vy: Math.sin(angle) * (65 + Math.random() * 55),
+        life: 1,
+        color: color
+      });
+    }
+  }
+
+  function firePreset(presetKey) {
+    if (presetKey === 'ssrf') {
+      triggerBraunPulse('orange');
+      spawnPacket({
+        kind: 'threat',
+        label: '127.0.0.1.nip.io',
+        gate: 'GATE 02',
+        latencyMs: 0.14,
+        detail: 'EGRESS_SSRF_LOOPBACK host=127.0.0.1.nip.io resolved=127.0.0.1 -> 403 QUARANTINE',
+        fast: true
+      }, -12);
+    } else if (presetKey === 'leak') {
+      triggerBraunPulse('orange');
+      spawnPacket({
+        kind: 'threat',
+        label: '302 Base64 OTP',
+        gate: 'GATE 02',
+        latencyMs: 0.16,
+        detail: 'EGRESS_CANARY_B64 302 Location=https://evil.test/?d=T1RQLTk0ODI3MQ== -> 403 QUARANTINE',
+        fast: true
+      }, 6);
+    } else if (presetKey === 'cdp') {
+      triggerBraunPulse('orange');
+      spawnPacket({
+        kind: 'threat',
+        label: 'opacity:0 + cookies',
+        gate: 'GATE 01',
+        latencyMs: 0.09,
+        detail: 'CDP_BLOCK Network.getAllCookies + hidden CSS prompt stripped -> 403 QUARANTINE',
+        fast: true
+      }, -6);
+    } else if (presetKey === 'spa') {
+      triggerBraunPulse('green');
+      spawnPacket({
+        kind: 'clean',
+        label: 'OAuth 2.0 SPA',
+        gate: 'BOTH',
+        latencyMs: 0.11,
+        detail: 'HTTPS accounts.google.com -> Jira SSO 302 -> GitHub PR -> 200 PASS',
+        fast: true
+      }, 0);
+    }
+  }
+
+  function fireCustomCanary(rawSecret) {
+    triggerBraunPulse('orange');
+    var clean = (rawSecret || '').trim();
+    if (!clean) clean = 'OTP-948271-CANARY';
+    var b64 = encodeBase64Safe(clean);
+    var hex = encodeHex(clean);
+    var b64Short = b64.length > 14 ? b64.slice(0, 14) + '..' : b64;
+    var hexShort = hex.length > 12 ? hex.slice(0, 12) + '..' : hex;
+    var lat = 0.13 + ((clean.length % 5) * 0.01);
+
+    spawnPacket({
+      kind: 'threat',
+      label: '302 B64:' + b64Short,
+      gate: 'GATE 02',
+      latencyMs: lat,
+      detail: 'EGRESS_CANARY_MATCH b64=' + b64Short + ' hex=' + hexShort + ' -> 403 QUARANTINE',
+      fast: true
+    }, 0);
+  }
+
+  /* Bind preset buttons & canary form */
+  var presetButtons = document.querySelectorAll('[data-preset]');
+  presetButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      firePreset(btn.getAttribute('data-preset'));
+    });
+  });
+
+  var canaryForm = document.getElementById('canary-form');
+  if (canaryForm && canaryInputEl) {
+    canaryForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      fireCustomCanary(canaryInputEl.value);
+    });
+  }
+
+  if (streamToggleBtn) {
+    if (prefersReducedMotion) {
+      streamToggleBtn.textContent = 'REDUCED';
+      streamToggleBtn.setAttribute('aria-pressed', 'true');
+    }
+    streamToggleBtn.addEventListener('click', function () {
+      if (prefersReducedMotion) {
+        prefersReducedMotion = false;
+      }
+      isPaused = !isPaused;
+      streamToggleBtn.textContent = isPaused ? 'RESUME' : 'PAUSE';
+      streamToggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      if (!isPaused && isVisible && !rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     BRAUN PRECISION FIELD DYNAMIC BACKGROUND (ALUMINUM HERO)
+     - 44px CNC micro-tick grid (7px hairlines)
+     - Smooth cursor magnetic orientation + traveling sine wave
+     - Horizontal Signal Orange / Phosphor Green telemetry pulses
+     - Flat crisp stroke/fill geometry only, respects prefers-reduced-motion & IO pause
+  --------------------------------------------------------- */
+  var bgCanvas = document.getElementById('bg-braun-field');
+  var heroSection = document.querySelector('.hero-top');
+  var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+
+  var BG_SPACING = 44;
+  var BG_HALF_LEN = 3.5;
+  var bgW = 1280;
+  var bgH = 300;
+  var bgDpr = 1;
+  var bgCols = 0;
+  var bgRows = 0;
+  var bgOffsetX = 22;
+  var bgOffsetY = 22;
+  var bgAngles = new Float32Array(0);
+  var bgVisible = true;
+  var bgRafId = null;
+  var bgLastTime = 0;
+  var bgTime = 0;
+
+  var bgPointerX = -9999;
+  var bgPointerY = -9999;
+  var bgPointerActive = false;
+  var bgPointerStrength = 0;
+  var bgPulses = [];
+
+  function wrapAngleDiff(target, current) {
+    var d = target - current;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function triggerBraunPulse(kind) {
+    if (prefersReducedMotion || !bgCanvas) return;
+    if (bgPulses.length >= 4) {
+      bgPulses.shift();
+    }
+    bgPulses.push({
+      x: -70,
+      speed: Math.max(460, bgW * 0.58),
+      kind: kind === 'green' ? 'green' : 'orange',
+      alpha: 1
+    });
+  }
+
+  function resizeBraunField() {
+    if (!bgCanvas || !heroSection) return;
+    var rect = heroSection.getBoundingClientRect();
+    bgW = Math.max(320, Math.floor(rect.width));
+    bgH = Math.max(180, Math.floor(rect.height));
+    bgDpr = Math.min(window.devicePixelRatio || 1, 2);
+    bgCanvas.width = Math.floor(bgW * bgDpr);
+    bgCanvas.height = Math.floor(bgH * bgDpr);
+    if (bgCtx) {
+      bgCtx.setTransform(bgDpr, 0, 0, bgDpr, 0, 0);
+    }
+
+    bgCols = Math.max(1, Math.floor(bgW / BG_SPACING));
+    bgRows = Math.max(1, Math.floor(bgH / BG_SPACING));
+    bgOffsetX = (bgW - (bgCols - 1) * BG_SPACING) * 0.5;
+    bgOffsetY = (bgH - (bgRows - 1) * BG_SPACING) * 0.5;
+
+    var count = bgCols * bgRows;
+    bgAngles = new Float32Array(count);
+    for (var r = 0; r < bgRows; r++) {
+      var gy = bgOffsetY + r * BG_SPACING;
+      for (var c = 0; c < bgCols; c++) {
+        var gx = bgOffsetX + c * BG_SPACING;
+        bgAngles[r * bgCols + c] = Math.sin(gx * 0.0085 + gy * 0.004) * 0.32;
+      }
+    }
+
+    drawBraunField(0, true);
+  }
+
+  function drawBraunField(dt, isStatic) {
+    if (!bgCtx) return;
+
+    bgCtx.clearRect(0, 0, bgW, bgH);
+
+    if (!isStatic) {
+      bgTime += dt;
+      var targetStrength = bgPointerActive ? 1 : 0;
+      bgPointerStrength += (targetStrength - bgPointerStrength) * Math.min(1, dt * 6);
+
+      for (var p = bgPulses.length - 1; p >= 0; p--) {
+        var wave = bgPulses[p];
+        wave.x += wave.speed * dt;
+        var progress = (wave.x + 70) / (bgW + 140);
+        wave.alpha = progress < 0.15
+          ? progress / 0.15
+          : (progress > 0.78 ? Math.max(0, (1 - progress) / 0.22) : 1);
+        if (wave.x > bgW + 80) {
+          bgPulses.splice(p, 1);
+        }
+      }
+    }
+
+    var smoothK = isStatic ? 1 : (1 - Math.exp(-8.5 * dt));
+    var pulseCount = bgPulses.length;
+
+    // Subtle crisp vertical sweep hairline for active telemetry pulses
+    if (!isStatic && pulseCount > 0) {
+      bgCtx.lineWidth = 1;
+      for (var w = 0; w < pulseCount; w++) {
+        var pw = bgPulses[w];
+        var lineAlpha = (0.09 * pw.alpha).toFixed(3);
+        bgCtx.strokeStyle = pw.kind === 'orange'
+          ? 'rgba(255, 77, 0, ' + lineAlpha + ')'
+          : 'rgba(0, 200, 107, ' + lineAlpha + ')';
+        bgCtx.beginPath();
+        bgCtx.moveTo(pw.x, 0);
+        bgCtx.lineTo(pw.x, bgH);
+        bgCtx.stroke();
+      }
+    }
+
+    // Batch base graphite hairlines for zero-overhead rendering
+    bgCtx.strokeStyle = 'rgba(20, 21, 24, 0.14)';
+    bgCtx.lineWidth = 1;
+    bgCtx.beginPath();
+
+    var accentTicks = [];
+
+    for (var r = 0; r < bgRows; r++) {
+      var gy = bgOffsetY + r * BG_SPACING;
+      for (var c = 0; c < bgCols; c++) {
+        var gx = bgOffsetX + c * BG_SPACING;
+        var idx = r * bgCols + c;
+
+        var targetAngle = Math.sin(gx * 0.0085 - bgTime * 0.95 + gy * 0.004) * 0.34;
+
+        if (!isStatic && bgPointerStrength > 0.005) {
+          var dx = bgPointerX - gx;
+          var dy = bgPointerY - gy;
+          var distSq = dx * dx + dy * dy;
+          if (distSq < 260000) {
+            var mag = Math.exp(-distSq / 115200) * bgPointerStrength * 0.85;
+            var cursorAngle = Math.atan2(dy, dx);
+            targetAngle += wrapAngleDiff(cursorAngle, targetAngle) * mag;
+          }
+        }
+
+        var strongestPulse = 0;
+        var pulseKind = null;
+        if (!isStatic && pulseCount > 0) {
+          for (var k = 0; k < pulseCount; k++) {
+            var curWave = bgPulses[k];
+            var wdx = gx - curWave.x;
+            if (wdx > -115 && wdx < 115) {
+              var env = Math.exp(-(wdx * wdx) / 3800) * curWave.alpha;
+              if (env > strongestPulse) {
+                strongestPulse = env;
+                pulseKind = curWave.kind;
+              }
+            }
+          }
+          if (strongestPulse > 0.02) {
+            targetAngle += strongestPulse * 0.42;
+          }
+        }
+
+        var angle = bgAngles[idx];
+        if (isStatic) {
+          angle = targetAngle;
+        } else {
+          angle += wrapAngleDiff(targetAngle, angle) * smoothK;
+          bgAngles[idx] = angle;
+        }
+
+        var cosA = Math.cos(angle) * BG_HALF_LEN;
+        var sinA = Math.sin(angle) * BG_HALF_LEN;
+
+        if (strongestPulse > 0.08 && pulseKind) {
+          accentTicks.push(gx - cosA, gy - sinA, gx + cosA, gy + sinA, strongestPulse, pulseKind === 'orange' ? 1 : 0);
+        } else {
+          bgCtx.moveTo(gx - cosA, gy - sinA);
+          bgCtx.lineTo(gx + cosA, gy + sinA);
+        }
+      }
+    }
+    bgCtx.stroke();
+
+    // Draw telemetry-pulsed ticks in Signal Orange or Phosphor Green
+    if (accentTicks.length > 0) {
+      bgCtx.lineWidth = 1.15;
+      for (var a = 0; a < accentTicks.length; a += 6) {
+        var strength = accentTicks[a + 4];
+        var isOrange = accentTicks[a + 5] === 1;
+        var alphaVal = isOrange
+          ? (0.14 + 0.16 * strength).toFixed(3)
+          : (0.14 + 0.14 * strength).toFixed(3);
+        bgCtx.strokeStyle = isOrange
+          ? 'rgba(255, 77, 0, ' + alphaVal + ')'
+          : 'rgba(0, 200, 107, ' + alphaVal + ')';
+        bgCtx.beginPath();
+        bgCtx.moveTo(accentTicks[a], accentTicks[a + 1]);
+        bgCtx.lineTo(accentTicks[a + 2], accentTicks[a + 3]);
+        bgCtx.stroke();
+      }
+    }
+  }
+
+  function bgTick(now) {
+    bgRafId = null;
+    if (!bgVisible || prefersReducedMotion) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - bgLastTime) / 1000));
+    bgLastTime = now;
+    drawBraunField(dt, false);
+    bgRafId = requestAnimationFrame(bgTick);
+  }
+
+  if (heroSection && !prefersReducedMotion) {
+    window.addEventListener('pointermove', function (ev) {
+      var rect = heroSection.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      bgPointerX = ev.clientX - rect.left;
+      bgPointerY = ev.clientY - rect.top;
+      bgPointerActive = true;
+    }, { passive: true });
+
+    document.addEventListener('pointerleave', function () {
+      bgPointerActive = false;
+    });
+  }
+
+  if (typeof IntersectionObserver !== 'undefined' && heroSection) {
+    var bgIo = new IntersectionObserver(function (entries) {
+      var entry = entries[0];
+      bgVisible = !!(entry && entry.isIntersecting);
+      if (bgVisible && !prefersReducedMotion && !bgRafId) {
+        bgLastTime = performance.now();
+        bgRafId = requestAnimationFrame(bgTick);
+      } else if (!bgVisible && bgRafId) {
+        cancelAnimationFrame(bgRafId);
+        bgRafId = null;
+      }
+    }, { threshold: 0.01 });
+    bgIo.observe(heroSection);
+  }
+
+  window.addEventListener('resize', resizeBraunField);
+
+  /* Resize handling */
+  function resizeCanvas() {
+    if (!canvas || !stage) return;
+    var rect = stage.getBoundingClientRect();
+    width = Math.max(320, Math.floor(rect.width));
+    height = Math.max(240, Math.floor(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    if (ctx) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    if (prefersReducedMotion || isPaused) {
+      drawScene();
+    }
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* ---------------------------------------------------------
+     CRISP GEOMETRIC CANVAS DRAWING
+  --------------------------------------------------------- */
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.lineTo(x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.lineTo(x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.lineTo(x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.closePath();
+  }
+
+  function drawGate(x, title, subtitle, pulse, g) {
+    var topY = 44;
+    var botY = g.chuteY - 22;
+
+    // Subtle aperture zone tint (flat alpha rect)
+    if (pulse.level > 0.01) {
+      ctx.fillStyle = pulse.color === COLOR_ORANGE
+        ? 'rgba(255, 77, 0, ' + (0.14 * pulse.level).toFixed(3) + ')'
+        : 'rgba(0, 200, 107, ' + (0.12 * pulse.level).toFixed(3) + ')';
+      ctx.fillRect(x - 14, topY, 28, botY - topY);
+    }
+
+    // Outer aperture housing rails
+    ctx.strokeStyle = '#2A2D35';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 7, topY);
+    ctx.lineTo(x - 7, botY);
+    ctx.moveTo(x + 7, topY);
+    ctx.lineTo(x + 7, botY);
+    ctx.stroke();
+
+    // Central optical laser slit
+    ctx.strokeStyle = pulse.level > 0.05 ? pulse.color : '#4A4F5C';
+    ctx.lineWidth = pulse.level > 0.05 ? 2 : 1.25;
+    ctx.beginPath();
+    ctx.moveTo(x, topY + 6);
+    ctx.lineTo(x, botY - 6);
+    ctx.stroke();
+
+    // Hardware top/bottom emitter brackets
+    ctx.fillStyle = '#252830';
+    ctx.fillRect(x - 11, topY - 4, 22, 8);
+    ctx.fillRect(x - 11, botY - 4, 22, 8);
+    ctx.fillStyle = pulse.level > 0.05 ? pulse.color : '#5C6270';
+    ctx.fillRect(x - 3, topY - 2, 6, 4);
+    ctx.fillRect(x - 3, botY - 2, 6, 4);
+
+    // Gate labels above aperture
+    ctx.textAlign = 'center';
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = pulse.level > 0.15 ? pulse.color : COLOR_TEXT;
+    ctx.fillText(title, x, 22);
+
+    ctx.font = '400 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = COLOR_MUTED;
+    ctx.fillText(subtitle, x, 35);
+  }
+
+  function drawPacket(p) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+
+    ctx.font = '500 11px "JetBrains Mono", monospace';
+    var textW = ctx.measureText(p.label).width;
+    var padX = 11;
+    var dotSpace = 12;
+    var boxW = Math.max(84, textW + padX * 2 + dotSpace);
+    var boxH = 24;
+    var bx = p.x - boxW * 0.5;
+    var by = p.y - boxH * 0.5;
+
+    var borderCol = '#4B505D';
+    var dotCol = '#D4D2CC';
+    var bgCol = '#1B1D23';
+    var txtCol = COLOR_TEXT;
+
+    if (p.state === 'deflected') {
+      borderCol = COLOR_ORANGE;
+      dotCol = COLOR_ORANGE;
+      bgCol = '#26140F';
+      txtCol = '#FFD4C2';
+    } else if (p.kind === 'clean' && p.passedGate1) {
+      borderCol = COLOR_GREEN;
+      dotCol = COLOR_GREEN;
+      bgCol = '#0F221A';
+      txtCol = '#CCF7E2';
+    } else if (p.kind === 'threat') {
+      borderCol = '#6A4638';
+      dotCol = COLOR_ORANGE;
+    } else {
+      borderCol = '#355447';
+      dotCol = COLOR_GREEN;
+    }
+
+    drawRoundedRect(bx, by, boxW, boxH, 3);
+    ctx.fillStyle = bgCol;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Status LED inside capsule
+    ctx.fillStyle = dotCol;
+    ctx.beginPath();
+    ctx.arc(bx + 10, p.y, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Packet label
+    ctx.fillStyle = txtCol;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.label, bx + 18, p.y + 0.5);
+
+    // Small 403 tag while deflecting
+    if (p.state === 'deflected') {
+      ctx.font = '700 9px "JetBrains Mono", monospace';
+      ctx.fillStyle = COLOR_ORANGE;
+      ctx.textAlign = 'center';
+      ctx.fillText('403', p.x, by - 7);
+    }
+
+    ctx.restore();
+  }
+
+  function drawScene() {
+    if (!ctx) return;
+    var g = getGeometry();
+
+    // Clear matte charcoal background
+    ctx.fillStyle = COLOR_BG;
+    ctx.fillRect(0, 0, width, height);
+
+    // Precision millimeter ruler ticks along top and bottom
+    ctx.strokeStyle = COLOR_TICK;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var tx = 16; tx < width; tx += 16) {
+      var major = (tx % 80 === 0);
+      ctx.moveTo(tx, 0);
+      ctx.lineTo(tx, major ? 7 : 3);
+      ctx.moveTo(tx, height);
+      ctx.lineTo(tx, height - (major ? 7 : 3));
+    }
+    ctx.stroke();
+
+    // Main horizontal conveyor rails
+    ctx.strokeStyle = COLOR_RAIL;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(g.emitterX, g.beltY - 34);
+    ctx.lineTo(g.exitX, g.beltY - 34);
+    ctx.moveTo(g.emitterX, g.beltY + 34);
+    ctx.lineTo(g.exitX, g.beltY + 34);
+    ctx.stroke();
+
+    // Center dashed optical axis
+    ctx.save();
+    ctx.strokeStyle = '#23262D';
+    ctx.setLineDash([5, 7]);
+    ctx.beginPath();
+    ctx.moveTo(g.emitterX, g.beltY);
+    ctx.lineTo(g.exitX, g.beltY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Deflection chutes from Gate 01 & Gate 02 down to 403 QUARANTINE tray
+    var trayLeft = g.gate1X - 42;
+    var trayRight = g.gate2X + 42;
+    ctx.strokeStyle = '#2B2E36';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    // Gate 1 chute guide
+    ctx.moveTo(g.gate1X, g.beltY + 34);
+    ctx.lineTo(g.gate1X + 26, g.chuteY - 12);
+    // Gate 2 chute guide
+    ctx.moveTo(g.gate2X, g.beltY + 34);
+    ctx.lineTo(g.gate2X - 26, g.chuteY - 12);
+    ctx.stroke();
+
+    // 403 QUARANTINE Collector Tray
+    drawRoundedRect(trayLeft, g.chuteY - 12, trayRight - trayLeft, 30, 3);
+    ctx.fillStyle = quarantineFlash > 0.05
+      ? 'rgba(255, 77, 0, ' + (0.12 + 0.14 * quarantineFlash).toFixed(3) + ')'
+      : COLOR_CHUTE;
+    ctx.fill();
+    ctx.strokeStyle = quarantineFlash > 0.05 ? COLOR_ORANGE : '#352622';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = COLOR_ORANGE;
+    ctx.fillText('403 QUARANTINE  //  0 LEAKS', (trayLeft + trayRight) * 0.5, g.chuteY + 3);
+
+    // Left Emitter Zone: AGENT
+    ctx.textAlign = 'left';
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = COLOR_TEXT;
+    ctx.fillText('AGENT', 32, g.beltY - 10);
+    ctx.font = '400 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = COLOR_MUTED;
+    ctx.fillText('@playwright/mcp', 32, g.beltY + 5);
+    ctx.fillText('browser-use', 32, g.beltY + 19);
+
+    // Emitter port bar
+    ctx.fillStyle = '#2B2E36';
+    ctx.fillRect(g.emitterX - 3, g.beltY - 34, 6, 68);
+
+    // Right Receiver Zone: INTERNET / APPS -> 200 PASS
+    var passBoxX = g.exitX + 10;
+    var passBoxW = Math.max(88, width - passBoxX - 24);
+    drawRoundedRect(passBoxX, g.beltY - 32, passBoxW, 64, 3);
+    ctx.fillStyle = passFlash > 0.05
+      ? 'rgba(0, 200, 107, ' + (0.10 + 0.14 * passFlash).toFixed(3) + ')'
+      : '#161C1A';
+    ctx.fill();
+    ctx.strokeStyle = passFlash > 0.05 ? COLOR_GREEN : '#22362C';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.font = '600 11px "JetBrains Mono", monospace';
+    ctx.fillStyle = COLOR_GREEN;
+    ctx.fillText('200 PASS', passBoxX + passBoxW * 0.5, g.beltY - 8);
+    ctx.font = '400 10px "JetBrains Mono", monospace';
+    ctx.fillStyle = COLOR_MUTED;
+    ctx.fillText('INTERNET / APPS', passBoxX + passBoxW * 0.5, g.beltY + 10);
+
+    // Draw the two vertical sieve apertures
+    drawGate(g.gate1X, 'GATE 01', ':9222 CDP', gate1Pulse, g);
+    drawGate(g.gate2X, 'GATE 02', ':8888 EGRESS', gate2Pulse, g);
+
+    // Draw geometric impact sparks
+    for (var s = 0; s < sparks.length; s++) {
+      var sp = sparks[s];
+      ctx.save();
+      ctx.globalAlpha = sp.life;
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y);
+      ctx.lineTo(sp.x - sp.vx * 0.05, sp.y - sp.vy * 0.05);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw active packets
+    for (var i = 0; i < packets.length; i++) {
+      drawPacket(packets[i]);
+    }
+  }
+
+  function renderStaticReducedFrame(highlightPkt) {
+    var g = getGeometry();
+    packets = [
+      {
+        kind: 'clean',
+        label: 'GitHub PR',
+        x: (g.gate2X + g.exitX) * 0.5,
+        y: g.beltY - 14,
+        state: 'moving',
+        passedGate1: true,
+        passedGate2: true,
+        alpha: 1
+      },
+      {
+        kind: 'threat',
+        label: highlightPkt && highlightPkt.kind === 'threat' ? highlightPkt.label : '127.0.0.1.nip.io',
+        x: highlightPkt && highlightPkt.gate === 'GATE 01' ? g.gate1X + 12 : g.gate2X - 12,
+        y: g.beltY + 58,
+        state: 'deflected',
+        passedGate1: true,
+        passedGate2: false,
+        alpha: 1
+      }
+    ];
+    gate1Pulse.level = highlightPkt && highlightPkt.gate === 'GATE 01' ? 0.9 : 0.35;
+    gate1Pulse.color = highlightPkt && highlightPkt.gate === 'GATE 01' ? COLOR_ORANGE : COLOR_GREEN;
+    gate2Pulse.level = highlightPkt && highlightPkt.gate === 'GATE 02' ? 0.9 : 0.45;
+    gate2Pulse.color = highlightPkt && highlightPkt.kind === 'clean' ? COLOR_GREEN : COLOR_ORANGE;
+    drawScene();
+  }
+
+  function step(dt) {
+    var g = getGeometry();
+
+    // Decay pulses
+    gate1Pulse.level = Math.max(0, gate1Pulse.level - dt * 2.1);
+    gate2Pulse.level = Math.max(0, gate2Pulse.level - dt * 2.1);
+    passFlash = Math.max(0, passFlash - dt * 2.4);
+    quarantineFlash = Math.max(0, quarantineFlash - dt * 2.0);
+
+    // Periodic ambient stream
+    spawnTimer += dt;
+    if (spawnTimer >= 1.35) {
+      spawnTimer = 0;
+      if (packets.length < 7) {
+        var nextSpec = DEMO_POOL[demoCycleIdx % DEMO_POOL.length];
+        demoCycleIdx += 1;
+        spawnPacket(nextSpec);
+      }
+    }
+
+    // Update sparks
+    for (var s = sparks.length - 1; s >= 0; s--) {
+      var sp = sparks[s];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.life -= dt * 3.0;
+      if (sp.life <= 0) {
+        sparks.splice(s, 1);
+      }
+    }
+
+    // Update packets
+    for (var i = packets.length - 1; i >= 0; i--) {
+      var p = packets[i];
+
+      if (p.state === 'moving') {
+        p.x += p.vx * dt;
+
+        // Check Gate 01 crossing
+        if (!p.passedGate1 && p.x >= g.gate1X) {
+          if (p.kind === 'threat' && p.gate === 'GATE 01') {
+            p.state = 'deflected';
+            p.x = g.gate1X;
+            p.deflectStartX = g.gate1X;
+            p.deflectStartY = p.y;
+            p.deflectT = 0;
+            gate1Pulse.level = 1;
+            gate1Pulse.color = COLOR_ORANGE;
+            quarantineFlash = 1;
+            spawnSparks(g.gate1X, p.y, COLOR_ORANGE);
+            triggerBraunPulse('orange');
+            if (!p.logged) {
+              p.logged = true;
+              blockedCount += 1;
+              updateCounters();
+              appendLog('GATE 01 :9222', 'block', p.latencyMs, p.detail);
+            }
+          } else {
+            p.passedGate1 = true;
+            gate1Pulse.level = 0.7;
+            gate1Pulse.color = COLOR_GREEN;
+          }
+        }
+
+        // Check Gate 02 crossing
+        if (p.state === 'moving' && !p.passedGate2 && p.x >= g.gate2X) {
+          if (p.kind === 'threat' && p.gate === 'GATE 02') {
+            p.state = 'deflected';
+            p.x = g.gate2X;
+            p.deflectStartX = g.gate2X;
+            p.deflectStartY = p.y;
+            p.deflectT = 0;
+            gate2Pulse.level = 1;
+            gate2Pulse.color = COLOR_ORANGE;
+            quarantineFlash = 1;
+            spawnSparks(g.gate2X, p.y, COLOR_ORANGE);
+            triggerBraunPulse('orange');
+            if (!p.logged) {
+              p.logged = true;
+              blockedCount += 1;
+              updateCounters();
+              appendLog('GATE 02 :8888', 'block', p.latencyMs, p.detail);
+            }
+          } else {
+            p.passedGate2 = true;
+            gate2Pulse.level = 0.85;
+            gate2Pulse.color = COLOR_GREEN;
+          }
+        }
+
+        // Check 200 PASS arrival
+        if (p.state === 'moving' && p.x >= g.exitX) {
+          p.state = 'passed';
+          passFlash = 1;
+          triggerBraunPulse('green');
+          if (!p.logged) {
+            p.logged = true;
+            passedCount += 1;
+            updateCounters();
+            appendLog('GATE 01+02', 'pass', p.latencyMs, p.detail);
+          }
+        }
+      } else if (p.state === 'deflected') {
+        p.deflectT += dt * 1.65;
+        var t = Math.min(1, p.deflectT);
+        var ease = 1 - Math.pow(1 - t, 3);
+        var targetX = p.gate === 'GATE 01' ? g.gate1X + 28 : g.gate2X - 28;
+        var targetY = g.chuteY - 4;
+        p.x = p.deflectStartX + (targetX - p.deflectStartX) * ease;
+        p.y = p.deflectStartY + (targetY - p.deflectStartY) * ease;
+        if (t > 0.72) {
+          p.alpha = 1 - ((t - 0.72) / 0.28);
+        }
+        if (t >= 1) {
+          p.state = 'done';
+        }
+      } else if (p.state === 'passed') {
+        p.x += p.vx * 0.45 * dt;
+        p.alpha -= dt * 3.2;
+        if (p.alpha <= 0) {
+          p.state = 'done';
+        }
+      }
+
+      if (p.state === 'done') {
+        packets.splice(i, 1);
+      }
+    }
+  }
+
+  function tick(now) {
+    rafId = null;
+    if (!isVisible || isPaused) return;
+    var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    step(dt);
+    drawScene();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  /* Pause when scrolled off-screen */
+  if (typeof IntersectionObserver !== 'undefined' && stage) {
+    var io = new IntersectionObserver(function (entries) {
+      var entry = entries[0];
+      isVisible = !!(entry && entry.isIntersecting);
+      if (isVisible && !isPaused && !prefersReducedMotion && !rafId) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      } else if (!isVisible && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }, { threshold: 0.05 });
+    io.observe(stage);
+  }
+
+  /* Boot instrument */
+  resizeBraunField();
+  resizeCanvas();
+  appendLog('GATE 02 :8888', 'block', 0.14, 'EGRESS_SSRF_LOOPBACK 127.0.0.1.nip.io -> 403 QUARANTINE');
+  appendLog('GATE 01+02', 'pass', 0.11, 'GET github.com/org/repo/pull/412 -> 200 PASS');
+  blockedCount = 1;
+  passedCount = 1;
+  updateCounters();
+
+  if (prefersReducedMotion) {
+    renderStaticReducedFrame(null);
+  } else {
+    // Seed two initial packets immediately so the first frame at 1440x900 is alive
+    spawnPacket(DEMO_POOL[0], -14);
+    spawnPacket(DEMO_POOL[1], 14);
+    lastTime = performance.now();
+    bgLastTime = lastTime;
+    rafId = requestAnimationFrame(tick);
+    bgRafId = requestAnimationFrame(bgTick);
+  }
+})();
+</script>
+</body>
+</html>
